@@ -14,12 +14,10 @@ def leer_csv_seguro(ruta):
     return df
 
 def buscar_csvs_en_rutas(lista_de_carpetas):
-    """Recorre una lista de rutas y devuelve todos los CSV encontrados."""
     archivos_csv = []
     for c in lista_de_carpetas:
         for root_dir, _, files in os.walk(c):
             for file in files:
-                # Filtramos para que sea CSV y no sea un consolidado previo
                 if file.lower().endswith(".csv") and "consolidado" not in file.lower():
                     archivos_csv.append(os.path.join(root_dir, file))
     return archivos_csv
@@ -51,5 +49,5 @@ def seleccionar_una_carpeta():
     
     if carpeta:
         print(f"📂 Carpeta seleccionada: {carpeta}")
-        return buscar_csvs_en_rutas([carpeta]) # Lo enviamos como lista de un solo elemento
+        return buscar_csvs_en_rutas([carpeta])
     return []

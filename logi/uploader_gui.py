@@ -34,7 +34,7 @@ class UploaderGUI(ctk.CTk):
         }
 
         self.archivo_txt = None
-        self._cancelar = False  # Flag para cancelar el proceso
+        self._cancelar = False
 
         self.crear_interfaz()
 
@@ -257,9 +257,8 @@ class UploaderGUI(ctk.CTk):
             "Content-Type": "application/json",
         }
 
-        # Leer archivo
         try:
-            with open(self.archivo_txt, "r", encoding="utf-8") as f:
+            with open(self.archivo_txt, "r", encoding="utf-8") as f: # type: ignore
                 lineas = [line.strip() for line in f if line.strip()]
         except Exception as e:
             self.log(f"Error al abrir el archivo: {e}")

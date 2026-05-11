@@ -5,5 +5,5 @@ DIRECTORIO = {
 }
 
 DESTINATARIOS_REPORTE = [
-    "eliseluna03@gmail.com"
+    "csierra@solucionesamericana.com.co",
 ]

@@ -79,5 +79,4 @@ print(f"{'IDENTIFICACION':<25} | {'ESTADO':<45} | {'NIVEL'}")
 print("-" * 70)
 for r in resumen_final:
     print(f"{r['IDENTIFICACION']:<25} | {r['ESTADO']:<15} | {r['NIVEL INGLES']}")
-
 input("\nPresiona Enter para salir...")
