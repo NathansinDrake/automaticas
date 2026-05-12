@@ -44,7 +44,6 @@ class changeGroup(ctk.CTk):
                                     border_width=1, border_color="#334155")
         frame_inputs.pack(padx=30, pady=5, fill="both", expand=True)
 
-        # Period
         ctk.CTkLabel(frame_inputs, text="Period:",
                      font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(14, 2))
         self.period_entry = ctk.CTkEntry(frame_inputs, width=220, placeholder_text="Ej: 20261")
@@ -54,7 +53,6 @@ class changeGroup(ctk.CTk):
                      font=ctk.CTkFont(family="Bahnschrift", size=11),
                      text_color="#64748B").pack()
 
-        # Nivel
         ctk.CTkLabel(frame_inputs, text="Nivel (id_level_course):",
                      font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(16, 2))
         self.nivel_var  = ctk.StringVar(value="Nivel 1")
@@ -63,7 +61,6 @@ class changeGroup(ctk.CTk):
                                             fg_color="#7C3AED", button_color="#6D28D9")
         self.nivel_menu.pack(pady=5)
 
-        # Archivo
         ctk.CTkLabel(frame_inputs, text="Archivo con identification_numbers:",
                      font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(16, 2))
         ctk.CTkLabel(frame_inputs, text="ℹ️  Un número de identificación por línea",
@@ -74,7 +71,6 @@ class changeGroup(ctk.CTk):
                                          command=self.seleccionar_archivo)
         self.btn_archivo.pack(pady=(8, 12))
 
-        # Preview endpoint
         ctk.CTkLabel(frame_inputs, text="Vista previa del endpoint:",
                      font=ctk.CTkFont(family="Bahnschrift", size=12),
                      text_color="#94A3B8").pack(pady=(0, 4))
@@ -86,7 +82,6 @@ class changeGroup(ctk.CTk):
         self.period_entry.bind("<KeyRelease>", lambda e: self._actualizar_preview())
         self.nivel_var.trace_add("write", lambda *a: self._actualizar_preview())
 
-        # ── Widgets reutilizables desde utilidades ──────────────────────
         construir_progreso(self, color_barra="#7C3AED")
         construir_consola(self, color_texto="#38BDF8", alto=110)
         construir_botones_accion(
@@ -98,9 +93,6 @@ class changeGroup(ctk.CTk):
             cmd_cancelar   = self.cancelar_proceso,
         )
 
-    # ------------------------------------------------------------------ #
-    #  PREVIEW                                                             #
-    # ------------------------------------------------------------------ #
     def _generar_preview(self, id_num):
         period   = self.period_entry.get().strip() if hasattr(self, "period_entry") else "?"
         nivel_id = self.niveles.get(self.nivel_var.get(), "?") if hasattr(self, "nivel_var") else "?"
@@ -111,9 +103,6 @@ class changeGroup(ctk.CTk):
         self.after(0, lambda: self.preview_label.configure(
             text=self._generar_preview("ID_USUARIO")))
 
-    # ------------------------------------------------------------------ #
-    #  VALIDACIONES                                                        #
-    # ------------------------------------------------------------------ #
     def validar_period(self, s: str) -> bool:
         return s.isdigit() and len(s) == 5
 
@@ -126,9 +115,6 @@ class changeGroup(ctk.CTk):
                                  "API_TOKEN vacío en .env"); return False
         return True
 
-    # ------------------------------------------------------------------ #
-    #  EVENTOS                                                             #
-    # ------------------------------------------------------------------ #
     def seleccionar_archivo(self):
         path = filedialog.askopenfilename(title="Seleccionar TXT",
                                           filetypes=[("Archivos de texto", "*.txt")])
@@ -161,9 +147,6 @@ class changeGroup(ctk.CTk):
             self._cancelar = False
             threading.Thread(target=self.proceso_reset, daemon=True).start()
 
-    # ------------------------------------------------------------------ #
-    #  PROCESO PRINCIPAL                                                   #
-    # ------------------------------------------------------------------ #
     def proceso_reset(self):
         self.after(0, lambda: (
             self.btn_ejecutar.configure(state="disabled", text="PROCESANDO..."), # type: ignore
@@ -228,7 +211,6 @@ class changeGroup(ctk.CTk):
                    f"Exitosos: {exitos}\nFallidos: {errores}\nTotal: {total}"))
         self.after(0, lambda: self.nivel_menu.configure(state="normal"))
         self.restablecer_boton() # type: ignore
-
 
 if __name__ == "__main__":
     app = changeGroup()

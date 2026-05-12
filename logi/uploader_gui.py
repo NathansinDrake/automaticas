@@ -36,9 +36,6 @@ class UploaderGUI(ctk.CTk):
 
         self.crear_interfaz()
 
-    # ------------------------------------------------------------------ #
-    #  INTERFAZ                                                            #
-    # ------------------------------------------------------------------ #
     def crear_interfaz(self):
         ctk.CTkLabel(self, text="ASIGNACIÓN DE ACTIVIDADES API",
                      font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"),
@@ -48,7 +45,6 @@ class UploaderGUI(ctk.CTk):
                                     border_width=1, border_color="#334155")
         frame_inputs.pack(padx=40, pady=10, fill="both", expand=True)
 
-        # Nivel
         ctk.CTkLabel(frame_inputs, text="Seleccionar Nivel:",
                      font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(15, 5))
         self.nivel_var  = ctk.StringVar(value="Nivel 1")
@@ -57,7 +53,6 @@ class UploaderGUI(ctk.CTk):
                                             fg_color="#2563EB", button_color="#1D4ED8")
         self.nivel_menu.pack(pady=5)
 
-        # Fechas
         ctk.CTkLabel(frame_inputs, text="Fecha Inicio (AAAA-MM-DD):",
                      font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 2))
         self.start_date_entry = ctk.CTkEntry(frame_inputs, width=200)
@@ -70,12 +65,10 @@ class UploaderGUI(ctk.CTk):
         self.final_date_entry.insert(0, "2026-12-31")
         self.final_date_entry.pack(pady=5)
 
-        # Botón archivo
         self.btn_archivo = ctk.CTkButton(frame_inputs, text="📂 Cargar IDs (.txt)",
                                          fg_color="#4B5563", command=self.seleccionar_archivo)
         self.btn_archivo.pack(pady=20)
 
-        # ── Widgets reutilizables desde utilidades ──────────────────────
         construir_progreso(self, color_barra="#3B82F6")
         construir_consola(self, color_texto="#10B981", alto=180)
         construir_botones_accion(
@@ -87,9 +80,6 @@ class UploaderGUI(ctk.CTk):
             cmd_cancelar    = self.cancelar_proceso,
         )
 
-    # ------------------------------------------------------------------ #
-    #  VALIDACIONES                                                        #
-    # ------------------------------------------------------------------ #
     def validar_fecha(self, fecha_str: str) -> bool:
         try:
             datetime.strptime(fecha_str.strip(), "%Y-%m-%d"); return True
@@ -105,9 +95,6 @@ class UploaderGUI(ctk.CTk):
                                  "API_TOKEN vacío en .env"); return False
         return True
 
-    # ------------------------------------------------------------------ #
-    #  EVENTOS                                                             #
-    # ------------------------------------------------------------------ #
     def seleccionar_archivo(self):
         path = filedialog.askopenfilename(title="Seleccionar TXT",
                                           filetypes=[("Archivos de texto", "*.txt")])
@@ -133,9 +120,6 @@ class UploaderGUI(ctk.CTk):
             self._cancelar = False
             threading.Thread(target=self.proceso_carga_real, daemon=True).start()
 
-    # ------------------------------------------------------------------ #
-    #  PROCESO PRINCIPAL                                                   #
-    # ------------------------------------------------------------------ #
     def proceso_carga_real(self):
         self.after(0, lambda: (
             self.btn_ejecutar.configure(state="disabled", text="CONECTANDO..."), # type: ignore
@@ -203,7 +187,6 @@ class UploaderGUI(ctk.CTk):
                    f"Exitosos: {exitos}\nFallidos: {errores}\nTotal: {total}"))
         self.after(0, lambda: self.nivel_menu.configure(state="normal"))
         self.restablecer_boton() # type: ignore
-
 
 if __name__ == "__main__":
     app = UploaderGUI()
