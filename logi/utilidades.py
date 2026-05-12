@@ -1,7 +1,5 @@
 import pandas as pd
 import os
-import subprocess
-import sys
 import tkinter as tk
 from tkinter import filedialog
 import customtkinter as ctk
