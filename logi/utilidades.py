@@ -29,7 +29,6 @@ def seleccionar_multiples_carpetas():
     root = tk.Tk()
     root.withdraw()
     root.attributes('-topmost', True)
-
     rutas = []
     print("📂 Modo Masivo: Selecciona carpetas (Cancela para terminar)")
     while True:
@@ -38,7 +37,6 @@ def seleccionar_multiples_carpetas():
             break
         rutas.append(carpeta)
         print(f"✅ Añadida: {carpeta}")
-
     root.destroy()
     return buscar_csvs_en_rutas(rutas)
 
@@ -46,154 +44,103 @@ def seleccionar_una_carpeta():
     root = tk.Tk()
     root.withdraw()
     root.attributes('-topmost', True)
-
     carpeta = filedialog.askdirectory(title="Selecciona la carpeta de trabajo")
     root.destroy()
-
     if carpeta:
         print(f"📂 Carpeta seleccionada: {carpeta}")
         return buscar_csvs_en_rutas([carpeta])
     return []
 
-def _lanzar_script(nombre_archivo: str):
-    carpeta_base = os.path.dirname(os.path.abspath(__file__))
-    ruta = os.path.join(carpeta_base, nombre_archivo)
 
-    if not os.path.exists(ruta):
-        ctk.CTkToplevel().destroy()
-        tk.TclError(
-            "Archivo no encontrado",
-            f"No se encontró '{nombre_archivo}' en:\n{carpeta_base}\n\n"
-            "Asegúrate de que todos los scripts estén en la misma carpeta."
+def construir_consola(ventana, color_texto="#10B981", alto=180):
+
+    ctk.CTkLabel(
+        ventana,
+        text="DETALLE DE LA OPERACIÓN:",
+        font=ctk.CTkFont(size=11, weight="bold"),
+        text_color="#94A3B8",
+    ).pack(anchor="w", padx=45)
+
+    ventana.consola = ctk.CTkTextbox(
+        ventana,
+        height=alto,
+        fg_color="#020617",
+        text_color=color_texto,
+        font=ctk.CTkFont(family="Consolas", size=11),
+    )
+    ventana.consola.pack(padx=40, pady=(5, 10), fill="x")
+
+    def _log_ui(msg):
+        ventana.consola.insert("end", f"> {msg}\n")
+        ventana.consola.see("end")
+
+    def log(msg):
+        ventana.after(0, _log_ui, msg)
+
+    ventana.log = log
+
+
+def construir_progreso(ventana, color_barra="#3B82F6"):
+
+    ventana.progress_label = ctk.CTkLabel(
+        ventana,
+        text="",
+        font=ctk.CTkFont(family="Consolas", size=11),
+        text_color="#94A3B8",
+    )
+    ventana.progress_label.pack(anchor="w", padx=45)
+
+    ventana.progress_bar = ctk.CTkProgressBar(
+        ventana, width=470, height=10, progress_color=color_barra
+    )
+    ventana.progress_bar.set(0)
+    ventana.progress_bar.pack(padx=40, pady=(2, 8))
+
+    def _progreso_ui(actual, total):
+        p = actual / total if total else 0
+        ventana.progress_bar.set(p)
+        ventana.progress_label.configure(
+            text=f"Progreso: {actual}/{total}  ({p * 100:.1f}%)"
         )
-        return
 
-    subprocess.Popen([sys.executable, ruta])
+    def actualizar_progreso(actual, total):
+        ventana.after(0, _progreso_ui, actual, total)
 
-class MenuPrincipal(ctk.CTk):
-    def __init__(self):
-        super().__init__()
+    ventana.actualizar_progreso = actualizar_progreso
 
-        ctk.set_appearance_mode("dark")
 
-        self.title("Panel de Herramientas")
-        self.geometry("480x560")
-        self.resizable(False, False)
-        self.configure(fg_color="#0A0F1E")
+def construir_botones_accion(ventana, texto_ejecutar, color_ejecutar, hover_ejecutar,
+                              cmd_ejecutar, cmd_cancelar):
+    frame_botones = ctk.CTkFrame(ventana, fg_color="transparent")
+    frame_botones.pack(pady=(0, 25))
 
-        self._construir_ui()
+    ventana.btn_ejecutar = ctk.CTkButton(
+        frame_botones,
+        text=texto_ejecutar,
+        height=45,
+        font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
+        fg_color=color_ejecutar,
+        hover_color=hover_ejecutar,
+        command=cmd_ejecutar,
+    )
+    ventana.btn_ejecutar.pack(side="left", padx=(0, 10))
 
-    def _construir_ui(self):
+    ventana.btn_cancelar = ctk.CTkButton(
+        frame_botones,
+        text="✖ CANCELAR",
+        height=45,
+        font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
+        fg_color="#DC2626",
+        hover_color="#B91C1C",
+        state="disabled",
+        command=cmd_cancelar,
+    )
+    ventana.btn_cancelar.pack(side="left")
 
-        header = ctk.CTkFrame(self, fg_color="#0F172A", corner_radius=0, height=90)
-        header.pack(fill="x")
-        header.pack_propagate(False)
+    def restablecer_boton(texto_reset=texto_ejecutar):
+        ventana.after(0, lambda: (
+            ventana.btn_ejecutar.configure(state="normal", text=texto_reset),
+            ventana.btn_cancelar.configure(state="disabled"),
+        ))
 
-        ctk.CTkLabel(
-            header,
-            text="⚙  PANEL DE HERRAMIENTAS",
-            font=ctk.CTkFont(family="Segoe UI", size=19, weight="bold"),
-            text_color="#F1F5F9",
-        ).place(relx=0.5, rely=0.42, anchor="center")
-
-        ctk.CTkLabel(
-            header,
-            text="Selecciona la herramienta que quieres abrir",
-            font=ctk.CTkFont(family="Consolas", size=11),
-            text_color="#475569",
-        ).place(relx=0.5, rely=0.72, anchor="center")
-
-        ctk.CTkFrame(self, fg_color="#1E293B", height=2).pack(fill="x")
-
-        contenedor = ctk.CTkFrame(self, fg_color="transparent")
-        contenedor.pack(padx=35, pady=30, fill="both", expand=True)
-
-        herramientas = [
-            {
-                "icono": "📤",
-                "titulo": "Asignador de Actividades",
-                "descripcion": "Carga masiva de actividades a grupos\nvía API. Lee IDs desde un .txt.",
-                "color": "#059669",
-                "hover": "#047857",
-                "script": "uploader_gui.py",
-            },
-            {
-                "icono": "🔄",
-                "titulo": "Reset File Token",
-                "descripcion": "Reinicia tokens de carga de archivo\npor número de identificación.",
-                "color": "#7C3AED",
-                "hover": "#6D28D9",
-                "script": "reset_token_gui.py",
-            },
-        ]
-
-        for h in herramientas:
-            self._tarjeta(contenedor, h)
-
-        ctk.CTkFrame(self, fg_color="#1E293B", height=2).pack(fill="x")
-
-        ctk.CTkLabel(
-            self,
-            text=f"Scripts en: {os.path.dirname(os.path.abspath(__file__))}",
-            font=ctk.CTkFont(family="Consolas", size=9),
-            text_color="#334155",
-        ).pack(pady=10)
-
-    def _tarjeta(self, padre, datos: dict):
-        """Crea una tarjeta de herramienta con botón de lanzamiento."""
-
-        frame = ctk.CTkFrame(
-            padre,
-            fg_color="#1E293B",
-            corner_radius=14,
-            border_width=1,
-            border_color="#334155",
-        )
-        frame.pack(fill="x", pady=10)
-
-        fila = ctk.CTkFrame(frame, fg_color="transparent")
-        fila.pack(fill="x", padx=18, pady=16)
-
-        ctk.CTkLabel(
-            fila,
-            text=datos["icono"],
-            font=ctk.CTkFont(size=30),
-        ).pack(side="left", padx=(0, 14))
-
-        textos = ctk.CTkFrame(fila, fg_color="transparent")
-        textos.pack(side="left", fill="both", expand=True)
-
-        ctk.CTkLabel(
-            textos,
-            text=datos["titulo"],
-            font=ctk.CTkFont(family="Segoe UI", size=14, weight="bold"),
-            text_color="#F1F5F9",
-            anchor="w",
-        ).pack(anchor="w")
-
-        ctk.CTkLabel(
-            textos,
-            text=datos["descripcion"],
-            font=ctk.CTkFont(family="Bahnschrift", size=11),
-            text_color="#64748B",
-            anchor="w",
-            justify="left",
-        ).pack(anchor="w")
-
-        # Botón
-        script = datos["script"]
-        ctk.CTkButton(
-            fila,
-            text="Abrir",
-            width=70,
-            height=34,
-            font=ctk.CTkFont(family="Bahnschrift", size=13, weight="bold"),
-            fg_color=datos["color"],
-            hover_color=datos["hover"],
-            corner_radius=8,
-            command=lambda s=script: _lanzar_script(s),
-        ).pack(side="right")
-
-if __name__ == "__main__":
-    app = MenuPrincipal()
-    app.mainloop()
+    ventana.restablecer_boton = restablecer_boton
