@@ -9,22 +9,32 @@ if not archivos_csv:
     print("❌ No hay archivos para buscar.")
     sys.exit()
 
-termino = input("\n🔍 Ingresa el nombre o ID a buscar: ").strip().lower()
-encontrado = False
+while True:
+    termino = input("\n🔍 Ingresa NOMBRE o ID (o escribe 's' para salir): ").strip().lower()
+    if termino == 's':
+        print("👋 Saliendo del buscador...")
+        break
 
-for ruta in archivos_csv:
-    df = leer_csv_seguro(ruta)
-    if df is not None:
-        mask = df.apply(lambda row: row.astype(str).str.contains(termino, case=False).any(), axis=1)
-        resultados = df[mask]
-        
-        if not resultados.empty:
-            encontrado = True
-            print(f"\n✅ Coincidencia encontrada en: {os.path.dirname(ruta)}")
-            print(f"\n📄 Archivo: {os.path.basename(ruta)}")
-            print(resultados.to_string(index=False))
+    encontrado = False
 
-if not encontrado:
-    print(f"\n❌ No se encontró a '{termino}' en las carpetas seleccionadas.")
+    for ruta in archivos_csv:
+        df = leer_csv_seguro(ruta)
+        if df is not None:
+            mask = df.apply(lambda row: row.astype(str).str.contains(termino, case=False).any(), axis=1)
+            resultados = df[mask]
+            
+            if not resultados.empty:
+                encontrado = True
+                print(f"\n✅ Coincidencia encontrada en: {os.path.basename(ruta)}")
+                print("-" * 50)
+                print(resultados.to_string(index=False))
+                print("-" * 50)
 
-input("\nPresiona Enter para salir...")
+    if not encontrado:
+        print(f"\n❌ No se encontró a '{termino}' en los archivos seleccionados.")
+
+    continuar = input("\n[F] Nueva búsqueda | [S] Salir: ").strip().lower()
+    
+    if continuar == 's':
+        print("👋 Saliendo...")
+        break

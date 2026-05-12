@@ -20,7 +20,7 @@ class UploaderGUI(ctk.CTk):
         self.geometry("550x800")
         self.configure(fg_color="#0F172A")
 
-        self.endpoint = os.getenv("API_ENDPOINT", "").strip()
+        self.endpoint = os.getenv("API_ENDPOINT_CREATE_ATCTIVITY", "").strip()
         self.token_access = os.getenv("API_TOKEN", "").strip()
 
         self.levels = {
@@ -31,6 +31,9 @@ class UploaderGUI(ctk.CTk):
             "Nivel 5": 563,
             "Nivel 6": 564,
             "Nivel 7": 580,
+            "Nivel 8": 780,
+            "Nivel 9": 900,
+            "Nivel 10": 803,
         }
 
         self.archivo_txt = None
