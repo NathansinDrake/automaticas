@@ -1,0 +1,15 @@
+# Archivos de configuración sensible
+.env
+
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales (si usas uno)
+venv/
+env/
+
+# Carpetas de editores
+.vscode/
+.idea/
