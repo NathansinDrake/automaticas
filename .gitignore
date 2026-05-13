@@ -16,4 +16,6 @@ env/
 
 logs/
 *.xlsx
+
 __pycache__/
+*
