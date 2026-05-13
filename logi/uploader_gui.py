@@ -7,7 +7,7 @@ import threading
 from datetime import datetime
 from dotenv import load_dotenv
 
-from utilidades import construir_consola, construir_progreso, construir_botones_accion
+from utilidades import construir_consola, construir_progreso, construir_botones_accion, centrar_ventana
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 
@@ -18,17 +18,19 @@ class UploaderGUI(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Asignador de Actividades - Sistema Real")
-        self.geometry("550x800")
+        self.title("Asignador de Actividades")
+        ancho = 550
+        alto = 720
+        centrar_ventana(self, ancho, alto)
         self.configure(fg_color="#0F172A")
 
         self.endpoint     = os.getenv("API_ENDPOINT_CREATE_ATCTIVITY", "").strip()
         self.token_access = os.getenv("API_TOKEN_PABBLO", "").strip()
 
         self.levels = {
-            "Nivel 1": 559, "Nivel 2": 560, "Nivel 3": 561,
-            "Nivel 4": 562, "Nivel 5": 563, "Nivel 6": 564,
-            "Nivel 7": 580, "Nivel 8": 780, "Nivel 9": 900, "Nivel 10": 803,
+            "Nivel 1": 0, "Nivel 2": 0, "Nivel 3": 0,
+            "Nivel 4": 0, "Nivel 5": 0, "Nivel 6": 0,
+            "Nivel 7": 580, "Nivel 8": 780, "Nivel 9": 0, "Nivel 10": 0,
         }
 
         self.archivo_txt = None
@@ -38,8 +40,8 @@ class UploaderGUI(ctk.CTk):
 
     def crear_interfaz(self):
         ctk.CTkLabel(self, text="ASIGNACIÓN DE ACTIVIDADES API",
-                     font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"),
-                     text_color="#F8FAFC").pack(pady=(25, 15))
+                     font=ctk.CTkFont(family="Segoe UI", size=18, weight="bold"),
+                     text_color="#F8FAFC").pack(pady=(15, 15))
 
         frame_inputs = ctk.CTkFrame(self, fg_color="#1E293B", corner_radius=15,
                                     border_width=1, border_color="#334155")
@@ -73,7 +75,7 @@ class UploaderGUI(ctk.CTk):
         construir_consola(self, color_texto="#10B981", alto=180)
         construir_botones_accion(
             self,
-            texto_ejecutar  = "⚡ INICIAR CARGA EN SERVIDOR",
+            texto_ejecutar  = "⚡ INICIAR CARGA ",
             color_ejecutar  = "#059669",
             hover_ejecutar  = "#047857",
             cmd_ejecutar    = self.confirmar_y_ejecutar,

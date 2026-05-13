@@ -6,7 +6,7 @@ import os
 import threading
 from dotenv import load_dotenv
 
-from utilidades import construir_consola, construir_progreso, construir_botones_accion
+from utilidades import construir_consola, construir_progreso, construir_botones_accion, centrar_ventana
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 
@@ -18,7 +18,9 @@ class changeGroup(ctk.CTk):
         super().__init__()
 
         self.title("Cambio de grupo")
-        self.geometry("560x720")
+        ancho = 550
+        alto = 720
+        centrar_ventana(self, ancho, alto)
         self.configure(fg_color="#0F172A")
 
         self.endpoint_base = os.getenv("API_ENDPOINT_CHANGE_GROUP", "").strip()
@@ -38,52 +40,35 @@ class changeGroup(ctk.CTk):
     def crear_interfaz(self):
         ctk.CTkLabel(self, text="CAMBIO DE GRUPO",
                      font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"),
-                     text_color="#F8FAFC").pack(pady=(25, 4))
+                     text_color="#F8FAFC").pack(pady=(20, 4))
 
         frame_inputs = ctk.CTkFrame(self, fg_color="#1E293B", corner_radius=15,
                                     border_width=1, border_color="#334155")
-        frame_inputs.pack(padx=30, pady=5, fill="both", expand=True)
+        frame_inputs.pack(padx=20, pady=10, fill="both", expand=True)
 
         ctk.CTkLabel(frame_inputs, text="Period:",
                      font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(14, 2))
         self.period_entry = ctk.CTkEntry(frame_inputs, width=220, placeholder_text="Ej: 20261")
         self.period_entry.insert(0, "20261")
-        self.period_entry.pack(pady=5)
-        ctk.CTkLabel(frame_inputs, text="ℹ️  Formato: año + semestre (20261 = 2026 semestre 1)",
-                     font=ctk.CTkFont(family="Bahnschrift", size=11),
-                     text_color="#64748B").pack()
+        self.period_entry.pack(pady=(0, 10))
 
-        ctk.CTkLabel(frame_inputs, text="Nivel (id_level_course):",
-                     font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(16, 2))
+        ctk.CTkLabel(frame_inputs, text="Nivel de Ingles:",
+                     font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(14, 2))
         self.nivel_var  = ctk.StringVar(value="Nivel 1")
         self.nivel_menu = ctk.CTkOptionMenu(frame_inputs, variable=self.nivel_var,
                                             values=list(self.niveles.keys()),
                                             fg_color="#7C3AED", button_color="#6D28D9")
-        self.nivel_menu.pack(pady=5)
+        self.nivel_menu.pack(pady=(0, 10))
 
-        ctk.CTkLabel(frame_inputs, text="Archivo con identification_numbers:",
+        ctk.CTkLabel(frame_inputs, text="Archivo con identificación:",
                      font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(16, 2))
-        ctk.CTkLabel(frame_inputs, text="ℹ️  Un número de identificación por línea",
-                     font=ctk.CTkFont(family="Bahnschrift", size=11),
-                     text_color="#64748B").pack()
         self.btn_archivo = ctk.CTkButton(frame_inputs, text="📂 Cargar identificaciones (.txt)",
                                          fg_color="#4B5563", hover_color="#374151",
                                          command=self.seleccionar_archivo)
-        self.btn_archivo.pack(pady=(8, 12))
-
-        ctk.CTkLabel(frame_inputs, text="Vista previa del endpoint:",
-                     font=ctk.CTkFont(family="Bahnschrift", size=12),
-                     text_color="#94A3B8").pack(pady=(0, 4))
-        self.preview_label = ctk.CTkLabel(frame_inputs, text=self._generar_preview("ID_USUARIO"),
-                                          font=ctk.CTkFont(family="Consolas", size=10),
-                                          text_color="#38BDF8", wraplength=460)
-        self.preview_label.pack(pady=(0, 16))
-
-        self.period_entry.bind("<KeyRelease>", lambda e: self._actualizar_preview())
-        self.nivel_var.trace_add("write", lambda *a: self._actualizar_preview())
+        self.btn_archivo.pack(pady=(0, 10))
 
         construir_progreso(self, color_barra="#7C3AED")
-        construir_consola(self, color_texto="#38BDF8", alto=110)
+        construir_consola(self, color_texto="#34D844", alto=130)
         construir_botones_accion(
             self,
             texto_ejecutar = "🔄 Iniciar Cambio",
@@ -98,10 +83,6 @@ class changeGroup(ctk.CTk):
         nivel_id = self.niveles.get(self.nivel_var.get(), "?") if hasattr(self, "nivel_var") else "?"
         base     = self.endpoint_base or "<API_ENDPOINT_CHANGE_GROUP>"
         return f"{base}?identification_number={id_num}&period={period}&id_level_course={nivel_id}"
-
-    def _actualizar_preview(self):
-        self.after(0, lambda: self.preview_label.configure(
-            text=self._generar_preview("ID_USUARIO")))
 
     def validar_period(self, s: str) -> bool:
         return s.isdigit() and len(s) == 5
@@ -122,7 +103,6 @@ class changeGroup(ctk.CTk):
             self.archivo_txt = path
             self.btn_archivo.configure(text=f"✅ {os.path.basename(path)}", fg_color="#059669")
             self.log(f"Archivo cargado: {os.path.basename(path)}") # type: ignore
-            self._actualizar_preview()
 
     def cancelar_proceso(self):
         self._cancelar = True

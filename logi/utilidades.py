@@ -49,6 +49,15 @@ def seleccionar_una_carpeta():
         return buscar_csvs_en_rutas([carpeta])
     return []
 
+def centrar_ventana(ventana, ancho, alto):
+    ventana.update_idletasks()
+    pantalla_ancho = ventana.winfo_screenwidth()
+    pantalla_alto = ventana.winfo_screenheight()
+    
+    x = (pantalla_ancho // 2) - (ancho // 3)
+    y = (pantalla_alto // 2) - (alto // 2)
+    
+    ventana.geometry(f"{ancho}x{alto}+{x}+{y}")
 
 def construir_consola(ventana, color_texto="#10B981", alto=180):
 
@@ -57,7 +66,7 @@ def construir_consola(ventana, color_texto="#10B981", alto=180):
         text="DETALLE DE LA OPERACIÓN:",
         font=ctk.CTkFont(size=11, weight="bold"),
         text_color="#94A3B8",
-    ).pack(anchor="w", padx=45)
+    ).pack(anchor="w", padx=35)
 
     ventana.consola = ctk.CTkTextbox(
         ventana,
@@ -110,7 +119,7 @@ def construir_progreso(ventana, color_barra="#3B82F6"):
 def construir_botones_accion(ventana, texto_ejecutar, color_ejecutar, hover_ejecutar,
                               cmd_ejecutar, cmd_cancelar):
     frame_botones = ctk.CTkFrame(ventana, fg_color="transparent")
-    frame_botones.pack(pady=(0, 25))
+    frame_botones.pack(pady=(0, 10))
 
     ventana.btn_ejecutar = ctk.CTkButton(
         frame_botones,

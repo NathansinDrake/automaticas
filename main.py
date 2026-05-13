@@ -11,7 +11,10 @@ class GestionAbblo(ctk.CTk):
         super().__init__()
 
         self.title("Gestión Abblo 2.0")
-        self.geometry("600x650")
+        ancho_ventana = 600
+        alto_ventana = 650
+
+        self.centrar_ventana(ancho_ventana, alto_ventana)
         self.configure(fg_color="#0F172A")
 
         self.grid_columnconfigure(0, weight=1)
@@ -60,6 +63,15 @@ class GestionAbblo(ctk.CTk):
         self.footer = ctk.CTkLabel(self, text="Gestionador de apps v2.0", 
                                    font=ctk.CTkFont(size=12), text_color="#64748B")
         self.footer.grid(row=2, column=0, pady=15)
+
+    def centrar_ventana(self, ancho, alto):
+        pantalla_ancho = self.winfo_screenwidth()
+        pantalla_alto = self.winfo_screenheight()
+
+        x = (pantalla_ancho // 2) - (ancho // 2)
+        y = (pantalla_alto // 2) - (alto // 2)
+
+        self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
     def llenar_pestaña_grilla(self, tab_objeto, items):
         tab_objeto.grid_columnconfigure(0, weight=1)
