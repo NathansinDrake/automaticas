@@ -37,28 +37,30 @@ class GestionAbblo(ctk.CTk):
             segmented_button_selected_hover_color="#2563EB",
             text_color="#F8FAFC"
         )
-        self.tabview.grid(row=1, column=0, padx=20, pady=20, sticky="nsew")
+        self.tabview.grid(row=1, column=0, padx=20, pady=16, sticky="nsew")
 
         self.tabview.add("📊 Utilidades de Datos")
-        self.tabview.add("☁️ Endpoints / API")
+        self.tabview.add("☁️ Consultas / EndPoint")
 
         self.datos_items = [
-            ("Crear Carpeta", "📂", "#2563EB", "crearCarpetas.py"),
-            ("Conteo Alumnos", "📈", "#DC1F1F", "counter.py"),
-            ("Extraer CSV", "📥", "#059669", "extract.py"),
-            ("Buscar Estudiante", "👤", "#D97706", "search.py"),
-            ("Buscar Masivo", "📑", "#4B5563", "searchMasive.py"),
-            ("Limpiar Datos", "🧹", "#7C3AED", "limpiador.py"),
-            ("Comparador", "⚖️", "#CD0E64", "comparador.py"),
+            ("Crear Carpeta", "📂", "#CB031E", "crearCarpetas.py"),
+            ("Conteo Alumnos", "📈", "#CD7B1D", "counter.py"),
+            ("Extraer CSV", "📥", "#21A62C", "extract.py"),
+            ("Buscar Estudiante", "👤", "#0CB593", "search.py"),
+            ("Buscar Masivo", "📑", "#0E42BA", "searchMasive.py"),
+            ("Limpiar Datos", "🧹", "#6617B6", "limpiador.py"),
+            ("Comparador", "⚖️", "#E514E5", "comparador.py"),
         ]
 
         self.api_items = [
-            ("Asignar Acts.", "🚀", "#2563EB", "uploader_gui.py"),
-            ("Cambiar Grupo", "🔄", "#DC1F1F", "changeGroup.py"),
+            ("Asignar Acts.", "🚀", "#CB031E", "uploader_gui.py"),
+            ("Cambiar de Grupo", "🔄", "#9814A2", "changeGroup.py"),
+            ("Buscar datos Est", "🔍", "#0E42BA", "searchDB.py"),
+            ("Carga Masiva", "📤", "#0CB593", "bulk_creation.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
-        self.llenar_pestaña_grilla(self.tabview.tab("☁️ Endpoints / API"), self.api_items)
+        self.llenar_pestaña_grilla(self.tabview.tab("☁️ Consultas / EndPoint"), self.api_items)
 
         self.footer = ctk.CTkLabel(self, text="Gestionador de apps v2.0", 
                                    font=ctk.CTkFont(size=12), text_color="#64748B")
