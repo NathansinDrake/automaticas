@@ -17,7 +17,7 @@ class ContadorEstudiantes(ctk.CTkToplevel):
     def __init__(self, master=None):
         super().__init__(master)
         self.title("Contador de Estudiantes")
-        self.ancho, self.alto = 550, 550
+        self.ancho, self.alto = 650, 550
         centrar_ventana(self, self.ancho, self.alto)
         self.configure(fg_color="#0F172A")
         self.after(100, self.lift)

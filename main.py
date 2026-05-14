@@ -43,20 +43,20 @@ class GestionAbblo(ctk.CTk):
         self.tabview.add("☁️ Consultas / EndPoint")
 
         self.datos_items = [
-            ("Crear Carpeta", "📂", "#CB031E", "#EF4444", "crearCarpetas.py"),
-            ("Conteo Alumnos", "📈", "#CD7B1D", "#F59E0B", "counter.py"),
-            ("Extraer CSV", "📥", "#21A62C", "#22C55E", "extract.py"),
-            ("Buscar Estudiante", "👤", "#20816D", "#10B981", "search.py"),
+            ("Conteo Alumnos", "📈", "#CB032B", "#DB0E37", "counter.py"),
+            ("Extraer CSV", "📥", "#037EB7", "#188DC3", "extract.py"),
+            ("Buscar Estudiante", "👤", "#169D82", "#18B898", "search.py"),
             ("Buscar Masivo", "📑", "#0E42BA", "#3B82F6", "searchMasive.py"),
-            ("Limpiar Datos", "🧹", "#6617B6", "#8B5CF6", "limpiador.py"),
-            ("Comparador", "⚖️", "#E514E5", "#F472B6", "comparador.py"),
+            ("Crear Carpeta", "📂", "#CD7B1D", "#E4950D", "crearCarpetas.py"),
+            ("Limpiar Datos", "🧹", "#6617B6", "#5B33B8", "limpiador.py"),
+            ("Comparador", "⚖️", "#DE01DE", "#E320E3", "comparador.py"),
         ]
-
+    
         self.api_items = [
-            ("Asignar Acts.", "🚀", "#CB031E", "#EF4444", "uploader_gui.py"),
-            ("Cambiar de Grupo", "🔄", "#9814A2", "#C026D3", "changeGroup.py"),
-            ("Buscar datos Est", "🔍", "#0E42BA", "#3B82F6", "searchDB.py"),
-            ("Carga Masiva", "📤", "#20816D", "#10B981", "bulk_creation.py"),
+            ("Asignar Acts.", "🚀", "#CB031E", "#DB0E37", "uploader_gui.py"),
+            ("Cambiar de Grupo", "🔄", "#6617B6", "#5B33B8", "changeGroup.py"),
+            ("Buscar Estudiante", "🔍", "#0E42BA", "#3B82F6", "searchDB.py"),
+            ("Carga a ENDpoint", "📤", "#169D82", "#18B898", "bulk_creation.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
