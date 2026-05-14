@@ -24,7 +24,6 @@ class BulkCreationGUI(ctk.CTk):
         self.lbl_token = ctk.CTkLabel(self, text="Token detectado en .env", text_color="#64748B", font=("Segoe UI", 11))
         self.lbl_token.pack()
 
-        # Botón para seleccionar CSV
         self.btn_archivo = ctk.CTkButton(self, text="📁 SELECCIONAR PLANTILLA CSV", 
                                          fg_color="#1E293B", hover_color="#334155",
                                          height=40, command=self.seleccionar_archivo)
@@ -33,7 +32,6 @@ class BulkCreationGUI(ctk.CTk):
         self.lbl_archivo = ctk.CTkLabel(self, text="Ningún archivo seleccionado", text_color="#94A3B8")
         self.lbl_archivo.pack()
 
-        # Botón Ejecutar
         self.btn_enviar = ctk.CTkButton(self, text="🚀 INICIAR CARGA", 
                                          fg_color="#21A62C", hover_color="#166534",
                                          height=50, font=("Bahnschrift", 15, "bold"),
@@ -53,10 +51,10 @@ class BulkCreationGUI(ctk.CTk):
         token = os.getenv('API_TOKEN_ABBLO')
         
         if not self.archivo_seleccionado or not token:
-            self.log("ERROR: Falta archivo o TOKEN_API en .env") # type: ignore
+            self.log("ERROR: Falta archivo o TOKEN_API en .env")
             return
 
-        self.log(f"🚀 Iniciando petición a: {self.url_endpoint}") # type: ignore
+        self.log(f"🚀 Iniciando petición a: {self.url_endpoint}")
         
         headers = {'Authorization': f'Bearer {token.strip()}'}
         try:
@@ -65,7 +63,7 @@ class BulkCreationGUI(ctk.CTk):
                 
                 response = requests.request(
                     method="GET", 
-                    url=self.url_endpoint,  # type: ignore
+                    url=(self.url_endpoint or ""),
                     headers=headers, 
                     files=files,
                     timeout=60
@@ -76,41 +74,49 @@ class BulkCreationGUI(ctk.CTk):
             except Exception:
                 res_data = response.text
             if response.status_code in [200, 201]:
-                self.log("✅ PROCESO FINALIZADO") # type: ignore
-                self.log("-" * 60) # type: ignore
+                self.log("✅ PROCESO FINALIZADO - DETALLE COMPLETO")
+                self.log("-" * 70)
                 
                 if isinstance(res_data, list):
-                    self.log(f"📋 Total registros en respuesta: {len(res_data)}") # type: ignore
+                    self.log(f"📋 Registros detectados: {len(res_data)}")
+                    self.log(f"{'EST':<4} | {'LÍNEA':<6} | {'DOCUMENTO':<15} | {'USER_ID':<8} | {'ACCIÓN'}")
+                    self.log("-" * 70)
+                    self.log(f"\n ")
+                    
                     for item in res_data:
                         if isinstance(item, dict):
                             linea = item.get('line', '?')
-                            doc = item.get('identification_number', 'N/A')
+                            tipo_doc = item.get('identification_type', 'N/A')
+                            num_doc = item.get('identification_number', 'N/A')
+                            user_id = item.get('id_user', 'N/A')
                             ejecutado = item.get('executed', False)
-                            accion = item.get('action', 'none')
+                            accion = item.get('action', 'none').upper()
                             errores = item.get('error', [])
 
-                            status_icon = "✔️" if ejecutado else "❌"
-                            
-                            msg = f"{status_icon} L{linea} | Doc: {doc} | Acción: {accion}"
-                            
+                            status = "OK " if ejecutado else "ERR"
+                            user_display = str(user_id) if user_id else "-"
+                            fila_log = f"{status:<4} | L:{linea:<4} | {num_doc:<15} | {user_display:<8} | {accion}"
+                            self.log(fila_log)
+
                             if errores:
-                                msg += f" | ⚠️ Errores: {', '.join(map(str, errores))}"
-                            
-                            self.log(msg) # type: ignore
+                                if isinstance(errores, list):
+                                    for err in errores:
+                                        self.log(f"   ⚠️ ERROR: {err}")
+                                else:
+                                    self.log(f"   ⚠️ ERROR: {errores}")
                 
                 elif isinstance(res_data, dict):
-                    self.log(f"💬 Resumen: {res_data.get('message', 'OK')}") # type: ignore
-                else:
-                    self.log(f"📄 Respuesta: {str(res_data)}") # type: ignore
+                    for k, v in res_data.items():
+                        self.log(f"🔸 {k}: {v}")
                 
-                self.log("-" * 60) # pyright: ignore[reportAttributeAccessIssue]
+                self.log("-" * 70)
 
             else:
-                self.log(f"❌ ERROR EN SERVIDOR ({response.status_code})") # type: ignore
-                self.log(f"Detalle: {str(res_data)[:200]}") # type: ignore # Mostramos el inicio del error
+                self.log(f"❌ ERROR EN SERVIDOR ({response.status_code})")
+                self.log(f"Detalle: {str(res_data)[:200]}")
 
         except Exception as e:
-            self.log(f"⚠️ Error Crítico: {str(e)}") # type: ignore
+            self.log(f"⚠️ Error Crítico: {str(e)}")
 
 if __name__ == "__main__":
     app = BulkCreationGUI()

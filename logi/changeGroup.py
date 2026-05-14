@@ -102,12 +102,12 @@ class changeGroup(ctk.CTk):
         if path:
             self.archivo_txt = path
             self.btn_archivo.configure(text=f"✅ {os.path.basename(path)}", fg_color="#059669")
-            self.log(f"Archivo cargado: {os.path.basename(path)}") # type: ignore
+            self.log(f"Archivo cargado: {os.path.basename(path)}") 
 
     def cancelar_proceso(self):
         self._cancelar = True
-        self.log("⚠️  Cancelación solicitada, esperando petición actual...") # type: ignore
-        self.btn_cancelar.configure(state="disabled", text="Cancelando...") # type: ignore
+        self.log("⚠️  Cancelación solicitada, esperando petición actual...") 
+        self.btn_cancelar.configure(state="disabled", text="Cancelando...") 
 
     def confirmar_y_ejecutar(self):
         if not self.archivo_txt:
@@ -129,38 +129,38 @@ class changeGroup(ctk.CTk):
 
     def proceso_reset(self):
         self.after(0, lambda: (
-            self.btn_ejecutar.configure(state="disabled", text="PROCESANDO..."), # type: ignore
-            self.btn_cancelar.configure(state="normal", text="✖ CANCELAR"), # type: ignore
+            self.btn_ejecutar.configure(state="disabled", text="PROCESANDO..."), 
+            self.btn_cancelar.configure(state="normal", text="✖ CANCELAR"), 
             self.nivel_menu.configure(state="disabled"),
         ))
-        self.after(0, self.consola.delete, "1.0", "end") # type: ignore
+        self.after(0, self.consola.delete, "1.0", "end") 
 
         period          = self.period_entry.get().strip()
         id_level_course = self.niveles[self.nivel_var.get()]
         headers         = {"Authorization": f"Bearer {self.token_access}"}
 
         try:
-            with open(self.archivo_txt, "r", encoding="utf-8") as f: # type: ignore
+            with open(self.archivo_txt or "", "r", encoding="utf-8") as f: 
                 lineas = [l.strip() for l in f if l.strip()]
         except Exception as e:
-            self.log(f"Error al abrir el archivo: {e}"); self.restablecer_boton(); return # type: ignore
+            self.log(f"Error al abrir el archivo: {e}"); self.restablecer_boton(); return 
 
         ids_validos   = [l for l in lineas if l.isdigit()]
         ids_invalidos = [l for l in lineas if not l.isdigit()]
 
         if ids_invalidos:
-            self.log(f"⚠️  {len(ids_invalidos)} línea(s) ignoradas: " # type: ignore
+            self.log(f"⚠️  {len(ids_invalidos)} línea(s) ignoradas: " 
                      f"{', '.join(ids_invalidos[:5])}{'...' if len(ids_invalidos) > 5 else ''}")
         if not ids_validos:
-            self.log("❌ No hay IDs válidos."); self.restablecer_boton(); return # type: ignore
+            self.log("❌ No hay IDs válidos."); self.restablecer_boton(); return 
 
         total = len(ids_validos)
-        self.log(f"Iniciando proceso de {total} usuarios — period={period}, nivel={id_level_course}\n") # type: ignore
+        self.log(f"Iniciando proceso de {total} usuarios — period={period}, nivel={id_level_course}\n") 
         exitos = errores = 0
 
         for i, uid in enumerate(ids_validos, start=1):
             if self._cancelar:
-                self.log("\n🛑 Proceso cancelado."); break # type: ignore
+                self.log("\n🛑 Proceso cancelado."); break 
 
             params = {"identification_number": uid, "period": period,
                       "id_level_course": id_level_course}
@@ -172,25 +172,25 @@ class changeGroup(ctk.CTk):
                 except: info = r.text[:80]
 
                 if status in [200, 201]:
-                    self.log(f"ID {uid}: ✅ OK ({status}) — {info}"); exitos += 1 # type: ignore
+                    self.log(f"ID {uid}: ✅ OK ({status}) — {info}"); exitos += 1 
                 else:
-                    self.log(f"ID {uid}: ❌ ERROR {status} → {info}"); errores += 1 # type: ignore
+                    self.log(f"ID {uid}: ❌ ERROR {status} → {info}"); errores += 1 
 
             except requests.exceptions.ConnectionError:
-                self.log(f"ID {uid}: 🚫 Error de conexión"); errores += 1 # type: ignore
+                self.log(f"ID {uid}: 🚫 Error de conexión"); errores += 1 
             except requests.exceptions.Timeout:
-                self.log(f"ID {uid}: ⏱️  Timeout"); errores += 1 # type: ignore
+                self.log(f"ID {uid}: ⏱️  Timeout"); errores += 1 
             except Exception as e:
-                self.log(f"ID {uid}: ⚠️  {str(e)[:60]}"); errores += 1 # type: ignore
+                self.log(f"ID {uid}: ⚠️  {str(e)[:60]}"); errores += 1 
 
-            self.actualizar_progreso(i, total) # type: ignore
+            self.actualizar_progreso(i, total) 
             time.sleep(0.5)
 
-        self.log(f"\nRESUMEN: {exitos} exitosos / {errores} errores de {total} usuarios.") # type: ignore
+        self.log(f"\nRESUMEN: {exitos} exitosos / {errores} errores de {total} usuarios.") 
         self.after(0, lambda: messagebox.showinfo("Proceso Terminado",
                    f"Exitosos: {exitos}\nFallidos: {errores}\nTotal: {total}"))
         self.after(0, lambda: self.nivel_menu.configure(state="normal"))
-        self.restablecer_boton() # type: ignore
+        self.restablecer_boton() 
 
 if __name__ == "__main__":
     app = changeGroup()

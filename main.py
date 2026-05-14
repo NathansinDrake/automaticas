@@ -43,62 +43,61 @@ class GestionAbblo(ctk.CTk):
         self.tabview.add("☁️ Consultas / EndPoint")
 
         self.datos_items = [
-            ("Crear Carpeta", "📂", "#CB031E", "crearCarpetas.py"),
-            ("Conteo Alumnos", "📈", "#CD7B1D", "counter.py"),
-            ("Extraer CSV", "📥", "#21A62C", "extract.py"),
-            ("Buscar Estudiante", "👤", "#0CB593", "search.py"),
-            ("Buscar Masivo", "📑", "#0E42BA", "searchMasive.py"),
-            ("Limpiar Datos", "🧹", "#6617B6", "limpiador.py"),
-            ("Comparador", "⚖️", "#E514E5", "comparador.py"),
+            ("Crear Carpeta", "📂", "#CB031E", "#EF4444", "crearCarpetas.py"),
+            ("Conteo Alumnos", "📈", "#CD7B1D", "#F59E0B", "counter.py"),
+            ("Extraer CSV", "📥", "#21A62C", "#22C55E", "extract.py"),
+            ("Buscar Estudiante", "👤", "#20816D", "#10B981", "search.py"),
+            ("Buscar Masivo", "📑", "#0E42BA", "#3B82F6", "searchMasive.py"),
+            ("Limpiar Datos", "🧹", "#6617B6", "#8B5CF6", "limpiador.py"),
+            ("Comparador", "⚖️", "#E514E5", "#F472B6", "comparador.py"),
         ]
 
         self.api_items = [
-            ("Asignar Acts.", "🚀", "#CB031E", "uploader_gui.py"),
-            ("Cambiar de Grupo", "🔄", "#9814A2", "changeGroup.py"),
-            ("Buscar datos Est", "🔍", "#0E42BA", "searchDB.py"),
-            ("Carga Masiva", "📤", "#0CB593", "bulk_creation.py"),
+            ("Asignar Acts.", "🚀", "#CB031E", "#EF4444", "uploader_gui.py"),
+            ("Cambiar de Grupo", "🔄", "#9814A2", "#C026D3", "changeGroup.py"),
+            ("Buscar datos Est", "🔍", "#0E42BA", "#3B82F6", "searchDB.py"),
+            ("Carga Masiva", "📤", "#20816D", "#10B981", "bulk_creation.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
         self.llenar_pestaña_grilla(self.tabview.tab("☁️ Consultas / EndPoint"), self.api_items)
 
         self.footer = ctk.CTkLabel(self, text="Gestionador de apps v2.0", 
-                                   font=ctk.CTkFont(size=12), text_color="#64748B")
+                                    font=ctk.CTkFont(size=12), text_color="#64748B")
         self.footer.grid(row=2, column=0, pady=15)
 
     def centrar_ventana(self, ancho, alto):
         pantalla_ancho = self.winfo_screenwidth()
         pantalla_alto = self.winfo_screenheight()
-
         x = (pantalla_ancho // 2) - (ancho // 2)
         y = (pantalla_alto // 2) - (alto // 2)
-
         self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
     def llenar_pestaña_grilla(self, tab_objeto, items):
         tab_objeto.grid_columnconfigure(0, weight=1)
         tab_objeto.grid_columnconfigure(1, weight=1)
         
-        for i, (texto, icono, color, archivo) in enumerate(items):
+        for i, (texto, icono, color, h_color, archivo) in enumerate(items):
             fila = i // 2
             columna = i % 2
 
             btn = ctk.CTkButton(
                 tab_objeto,
                 text=f"{icono}\n{texto}",
-                height=60,
-                font=ctk.CTkFont(family="Bahnschrift", size=16, weight="bold"),
+                height=80,
+                font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
                 fg_color=color,
-                hover_color=color,
-                corner_radius=12
+                hover_color=h_color,
+                corner_radius=12,
+                text_color="#FFFFFF"
             )
             btn.configure(command=lambda b=btn, a=archivo, c=color: self.animar_y_ejecutar(b, a, c))
-            btn.grid(row=fila, column=columna, padx=10, pady=10, sticky="ew")
+            btn.grid(row=fila, column=columna, padx=15, pady=10, sticky="ew")
 
     def animar_y_ejecutar(self, boton, archivo, color_original):
-        boton.configure(fg_color="#B7B7B7", text_color="#000000") 
-        self.after(200, lambda: boton.configure(fg_color=color_original, text_color="#FFFFFF"))
-        self.after(300, lambda: self.ejecutar_archivo(archivo))
+        boton.configure(fg_color="#475569", text_color="#CBD5E1") 
+        self.after(150, lambda: boton.configure(fg_color=color_original, text_color="#FFFFFF"))
+        self.after(250, lambda: self.ejecutar_archivo(archivo))
 
     def ejecutar_archivo(self, nombre_archivo):
         ruta_script = os.path.join(os.path.dirname(__file__), "logi", nombre_archivo)
@@ -109,7 +108,7 @@ class GestionAbblo(ctk.CTk):
             except Exception as e:
                 messagebox.showerror("Error", f"Fallo al ejecutar:\n{e}")
         else:
-            messagebox.showwarning("No encontrado", f"No existe: {nombre_archivo}")
+            messagebox.showwarning("No encontrado", f"No existe el archivo:\n{ruta_script}")
 
 if __name__ == "__main__":
     app = GestionAbblo()

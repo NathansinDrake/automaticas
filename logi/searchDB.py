@@ -29,16 +29,13 @@ class BuscadorDB(ctk.CTk):
         )
         self.entry_id.pack(fill="x", pady=5)
 
-        self.periodo_por_defecto = "20261" # Cambia esto cuando pases al siguiente semestre
-
-        # ... (resto de tu código de frame_inputs)
+        self.periodo_por_defecto = "20261"
 
         self.entry_periodo = ctk.CTkEntry(
             self.frame_inputs, 
             height=40, 
             font=("Consolas", 14)
         )
-        # Insertamos el texto directamente
         self.entry_periodo.insert(0, self.periodo_por_defecto)
         self.entry_periodo.pack(fill="x", pady=5)
 
@@ -57,10 +54,10 @@ class BuscadorDB(ctk.CTk):
         periodo = self.entry_periodo.get().strip()
 
         if not identificacion or not periodo:
-            self.log("Error: Debes completar ambos campos.") # type: ignore
+            self.log("Error: Debes completar ambos campos.") 
             return
 
-        self.log(f"Consultando datos para ID: {identificacion}...") # type: ignore
+        self.log(f"Consultando datos para ID: {identificacion}...") 
         
         try:
             conn = psycopg2.connect(
@@ -72,7 +69,6 @@ class BuscadorDB(ctk.CTk):
             )
             cur = conn.cursor()
 
-            # Tu consulta con los 6 campos
             query = """
                 SELECT 
                     p.identification_number, 
@@ -90,28 +86,26 @@ class BuscadorDB(ctk.CTk):
             resultados = cur.fetchall()
 
             if resultados:
-                self.log("-" * 60) # type: ignore
+                self.log("-" * 60) 
                 for r in resultados:
-                    # Desempaquetamos los 6 datos en orden
-                    ident = r[0]      # p.identification_number
-                    user_id = r[1]    # ct.id_user
-                    nivel = r[2]      # ct.id_level_course (Nivel de inglés)
-                    grupo = r[3]      # ct.ext_group_id
-                    activo = r[4]     # ct.is_active (Esto devolverá True o False directamente)
+                    ident = r[0]
+                    user_id = r[1]
+                    nivel = r[2]
+                    grupo = r[3]
+                    activo = r[4]
 
-                    # Formateamos la salida para que veas todo
                     msg = (f"ID: {ident} | User: {user_id} | Nivel: {nivel} | "
                            f"Grupo: {grupo} | Active: {activo}")
-                    self.log(msg) # type: ignore
-                self.log("-" * 60) # type: ignore
+                    self.log(msg) 
+                self.log("-" * 60) 
             else:
-                self.log(f"No se encontraron datos para {identificacion} en el periodo {periodo}.") # type: ignore
+                self.log(f"No se encontraron datos para {identificacion} en el periodo {periodo}.") 
 
             cur.close()
             conn.close()
 
         except Exception as e:
-            self.log(f"ERROR DE BD: {str(e)}") # type: ignore
+            self.log(f"ERROR DE BD: {str(e)}") 
 
 if __name__ == "__main__":
     app = BuscadorDB()

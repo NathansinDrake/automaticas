@@ -103,12 +103,12 @@ class UploaderGUI(ctk.CTk):
         if path:
             self.archivo_txt = path
             self.btn_archivo.configure(text=f"✅ {os.path.basename(path)}", fg_color="#059669")
-            self.log(f"Archivo listo: {os.path.basename(path)}") # pyright: ignore[reportAttributeAccessIssue]
+            self.log(f"Archivo listo: {os.path.basename(path)}")
 
     def cancelar_proceso(self):
         self._cancelar = True
-        self.log("⚠️  Cancelación solicitada, esperando petición actual...") # type: ignore
-        self.btn_cancelar.configure(state="disabled", text="Cancelando...") # type: ignore
+        self.log("⚠️  Cancelación solicitada, esperando petición actual...") 
+        self.btn_cancelar.configure(state="disabled", text="Cancelando...") 
 
     def confirmar_y_ejecutar(self):
         if not self.archivo_txt:
@@ -124,38 +124,38 @@ class UploaderGUI(ctk.CTk):
 
     def proceso_carga_real(self):
         self.after(0, lambda: (
-            self.btn_ejecutar.configure(state="disabled", text="CONECTANDO..."), # type: ignore
-            self.btn_cancelar.configure(state="normal", text="✖ CANCELAR"), # type: ignore
+            self.btn_ejecutar.configure(state="disabled", text="CONECTANDO..."), 
+            self.btn_cancelar.configure(state="normal", text="✖ CANCELAR"), 
             self.nivel_menu.configure(state="disabled"),
         ))
-        self.after(0, self.consola.delete, "1.0", "end") # type: ignore
+        self.after(0, self.consola.delete, "1.0", "end") 
 
         id_group = self.levels[self.nivel_var.get()]
         headers  = {"Authorization": f"Bearer {self.token_access}",
                     "Content-Type": "application/json"}
 
         try:
-            with open(self.archivo_txt, "r", encoding="utf-8") as f: # type: ignore
+            with open(self.archivo_txt or "", "r", encoding="utf-8") as f: 
                 lineas = [l.strip() for l in f if l.strip()]
         except Exception as e:
-            self.log(f"Error al abrir el archivo: {e}"); self.restablecer_boton(); return # type: ignore
+            self.log(f"Error al abrir el archivo: {e}"); self.restablecer_boton(); return 
 
         ids_validos   = [l for l in lineas if l.isdigit()]
         ids_invalidos = [l for l in lineas if not l.isdigit()]
 
         if ids_invalidos:
-            self.log(f"⚠️  {len(ids_invalidos)} línea(s) ignoradas: " # type: ignore
+            self.log(f"⚠️  {len(ids_invalidos)} línea(s) ignoradas: " 
                      f"{', '.join(ids_invalidos[:5])}{'...' if len(ids_invalidos) > 5 else ''}")
         if not ids_validos:
-            self.log("❌ No se encontraron IDs válidos."); self.restablecer_boton(); return # type: ignore
+            self.log("❌ No se encontraron IDs válidos."); self.restablecer_boton(); return 
 
         total = len(ids_validos)
-        self.log(f"Iniciando carga de {total} actividades — '{self.nivel_var.get()}' (ID {id_group})\n") # type: ignore
+        self.log(f"Iniciando carga de {total} actividades — '{self.nivel_var.get()}' (ID {id_group})\n") 
         exitos = errores = 0
 
         for i, activity_id in enumerate(ids_validos, start=1):
             if self._cancelar:
-                self.log("\n🛑 Proceso cancelado."); break # type: ignore
+                self.log("\n🛑 Proceso cancelado."); break 
 
             payload = {
                 "id_group":    id_group,
@@ -170,25 +170,25 @@ class UploaderGUI(ctk.CTk):
                 except: info = r.text[:80]
 
                 if status in [200, 201]:
-                    self.log(f"ID {activity_id}: ✅ OK ({status}) — {info}"); exitos += 1 # type: ignore
+                    self.log(f"ID {activity_id}: ✅ OK ({status}) — {info}"); exitos += 1 
                 else:
-                    self.log(f"ID {activity_id}: ❌ ERROR {status} → {info}"); errores += 1 # type: ignore
+                    self.log(f"ID {activity_id}: ❌ ERROR {status} → {info}"); errores += 1 
 
             except requests.exceptions.ConnectionError:
-                self.log(f"ID {activity_id}: 🚫 Error de conexión"); errores += 1 # type: ignore
+                self.log(f"ID {activity_id}: 🚫 Error de conexión"); errores += 1 
             except requests.exceptions.Timeout:
-                self.log(f"ID {activity_id}: ⏱️  Timeout"); errores += 1 # type: ignore
+                self.log(f"ID {activity_id}: ⏱️  Timeout"); errores += 1 
             except Exception as e:
-                self.log(f"ID {activity_id}: ⚠️  {str(e)[:60]}"); errores += 1 # type: ignore
+                self.log(f"ID {activity_id}: ⚠️  {str(e)[:60]}"); errores += 1 
 
-            self.actualizar_progreso(i, total) # type: ignore
+            self.actualizar_progreso(i, total) 
             time.sleep(0.6)
 
-        self.log(f"\nRESUMEN FINAL: {exitos} exitosos / {errores} errores de {total} IDs.") # type: ignore
+        self.log(f"\nRESUMEN FINAL: {exitos} exitosos / {errores} errores de {total} IDs.") 
         self.after(0, lambda: messagebox.showinfo("Carga Terminada",
                    f"Exitosos: {exitos}\nFallidos: {errores}\nTotal: {total}"))
         self.after(0, lambda: self.nivel_menu.configure(state="normal"))
-        self.restablecer_boton() # type: ignore
+        self.restablecer_boton() 
 
 if __name__ == "__main__":
     app = UploaderGUI()
