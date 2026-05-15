@@ -1,8 +1,9 @@
+import os
+import sys
+import subprocess
 import customtkinter as ctk
 from tkinter import messagebox
-import subprocess
-import sys
-import os
+from PIL import Image
 
 ctk.set_appearance_mode("dark")
 
@@ -13,9 +14,10 @@ class GestionAbblo(ctk.CTk):
         self.title("Gestión Abblo 2.0")
         ancho_ventana = 600
         alto_ventana = 650
-
         self.centrar_ventana(ancho_ventana, alto_ventana)
         self.configure(fg_color="#0F172A")
+
+        self.ruta_assets = os.path.join(os.path.dirname(__file__),"logi", "assets")
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
@@ -26,7 +28,7 @@ class GestionAbblo(ctk.CTk):
             font=ctk.CTkFont(family="Segoe UI", size=18, weight="bold"),
             text_color="#F8FAFC"
         )
-        self.header_label.grid(row=0, column=0, pady=(25, 5))
+        self.header_label.grid(row=0, column=0, pady=(20, 5))
 
         self.tabview = ctk.CTkTabview(
             self, 
@@ -37,26 +39,26 @@ class GestionAbblo(ctk.CTk):
             segmented_button_selected_hover_color="#2563EB",
             text_color="#F8FAFC"
         )
-        self.tabview.grid(row=1, column=0, padx=20, pady=16, sticky="nsew")
+        self.tabview.grid(row=1, column=0, padx=20, pady=20, sticky="nsew")
 
         self.tabview.add("📊 Utilidades de Datos")
         self.tabview.add("☁️ Consultas / EndPoint")
 
         self.datos_items = [
-            ("Conteo Alumnos", "📈", "#CB032B", "#DB0E37", "counter.py"),
-            ("Extraer CSV", "📥", "#037EB7", "#188DC3", "extract.py"),
-            ("Buscar Estudiante", "👤", "#169D82", "#18B898", "search.py"),
-            ("Buscar Masivo", "📑", "#0E42BA", "#3B82F6", "searchMasive.py"),
-            ("Crear Carpeta", "📂", "#CD7B1D", "#E4950D", "crearCarpetas.py"),
-            ("Limpiar Datos", "🧹", "#6617B6", "#5B33B8", "limpiador.py"),
-            ("Comparador", "⚖️", "#DE01DE", "#E320E3", "comparador.py"),
+            ("Conteo Alumnos", "stat.png", "#D10924", "#DB0E37", "counter.py"),
+            ("Extraer CSV", "extract.png", "#037EB7", "#188DC3", "extract.py"),
+            ("Buscar Estudiante", "user.png", "#169D82", "#18B898", "search.py"),
+            ("Buscar Masivo", "exploration.png", "#0E42BA", "#3B82F6", "searchMasive.py"),
+            ("Crear Carpeta", "folder.png", "#CD7B1D", "#E4950D", "crearCarpetas.py"),
+            ("Limpiar Datos", "cleaning.png", "#6617B6", "#5B33B8", "limpiador.py"),
+            ("Comparador", "placeholder", "#DE01DE", "#E320E3", "comparador.py"),
         ]
     
         self.api_items = [
-            ("Asignar Acts.", "🚀", "#CB031E", "#DB0E37", "uploader_gui.py"),
-            ("Cambiar de Grupo", "🔄", "#6617B6", "#5B33B8", "changeGroup.py"),
-            ("Buscar Estudiante", "🔍", "#0E42BA", "#3B82F6", "searchDB.py"),
-            ("Carga a ENDpoint", "📤", "#169D82", "#18B898", "bulk_creation.py"),
+            ("Asignar Acts.", "placeholder", "#CB031E", "#DB0E37", "uploader_gui.py"),
+            ("Cambiar de Grupo", "placeholder", "#6617B6", "#5B33B8", "changeGroup.py"),
+            ("Buscar Estudiante", "search.png", "#0E42BA", "#3B82F6", "searchDB.py"),
+            ("Carga a ENDpoint", "up-loading.png", "#169D82", "#18B898", "bulk_creation.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
@@ -64,7 +66,7 @@ class GestionAbblo(ctk.CTk):
 
         self.footer = ctk.CTkLabel(self, text="Gestionador de apps v2.0", 
                                     font=ctk.CTkFont(size=12), text_color="#64748B")
-        self.footer.grid(row=2, column=0, pady=15)
+        self.footer.grid(row=2, column=0, pady=20)
 
     def centrar_ventana(self, ancho, alto):
         pantalla_ancho = self.winfo_screenwidth()
@@ -73,19 +75,40 @@ class GestionAbblo(ctk.CTk):
         y = (pantalla_alto // 2) - (alto // 2)
         self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
+    def obtener_imagen(self, nombre_archivo):
+        if nombre_archivo == "placeholder":
+            return None
+        ruta = os.path.join(self.ruta_assets, nombre_archivo)
+        
+        if os.path.exists(ruta):
+            try:
+                img = Image.open(ruta)
+                return ctk.CTkImage(light_image=img, dark_image=img, size=(19, 19))
+            except Exception as e:
+                print(f"⚠️ No se pudo cargar {nombre_archivo}: {e}")
+                return None
+        else:
+            print(f"❌ No existe: {ruta}")
+            
+        return None
+
     def llenar_pestaña_grilla(self, tab_objeto, items):
         tab_objeto.grid_columnconfigure(0, weight=1)
         tab_objeto.grid_columnconfigure(1, weight=1)
         
-        for i, (texto, icono, color, h_color, archivo) in enumerate(items):
+        for i, (texto, img_name, color, h_color, archivo) in enumerate(items):
             fila = i // 2
             columna = i % 2
 
+            img_icon = self.obtener_imagen(img_name)
+
             btn = ctk.CTkButton(
                 tab_objeto,
-                text=f"{icono}\n{texto}",
-                height=80,
-                font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
+                text=texto,
+                image=img_icon,
+                compound="top",
+                height=75,
+                font=ctk.CTkFont(family="Bahnschrift", size=14 if img_icon else 16, weight="bold"),
                 fg_color=color,
                 hover_color=h_color,
                 corner_radius=12,
