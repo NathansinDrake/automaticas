@@ -2,15 +2,25 @@ import smtplib
 from email.message import EmailMessage
 from email.utils import formataddr
 import os
-from contactos import DIRECTORIO, DESTINATARIOS_REPORTE 
+from contactos import DIRECTORIO, DESTINATARIOS_REPORTE
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 
 def enviar_reporte(ruta_archivo, cantidad_estudiantes):
     nombre_emisor = "Soporte Abblo"
     nombre_simple = "Rodolfo Pineda"
-    SMTP_SERVER = "smtp.hostinger.com" 
-    SMTP_PORT = 465 
-    REMITENTE = "rpineda@solucionesamericana.com.co" 
-    PASSWORD = "rPineda2026+"
+
+    SMTP_SERVER = os.getenv("SMTP_SERVER")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", 465)) 
+    REMITENTE = os.getenv("SMTP_REMITENTE")
+    PASSWORD = os.getenv("SMTP_PASSWORD")
+
+    if not PASSWORD or not REMITENTE:
+        print("❌ Error: No se encontraron las credenciales en el archivo .env")
+        return False
+
+    if SMTP_SERVER is None or REMITENTE is None or PASSWORD is None:
+        raise ValueError("❌ Faltan configuraciones importantes en el archivo .env")
 
     try:
         with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT) as smtp:
