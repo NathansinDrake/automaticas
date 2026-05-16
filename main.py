@@ -49,16 +49,16 @@ class GestionAbblo(ctk.CTk):
             ("Extraer CSV", "extract.png", "#037EB7", "#188DC3", "extract.py"),
             ("Buscar Estudiante", "user.png", "#169D82", "#18B898", "search.py"),
             ("Buscar Masivo", "exploration.png", "#0E42BA", "#3B82F6", "searchMasive.py"),
-            ("Crear Carpeta", "folder.png", "#CD7B1D", "#E4950D", "crearCarpetas.py"),
+            ("Crear Carpeta", "folder.png", "#DE01DE", "#E320E3", "crearCarpetas.py"),
             ("Limpiar Datos", "cleaning.png", "#6617B6", "#5B33B8", "limpiador.py"),
-            ("Comparador", "placeholder", "#DE01DE", "#E320E3", "comparador.py"),
+            ("Comparador", "compare.png", "#CD7B1D", "#E4950D", "comparador.py"),
         ]
     
         self.api_items = [
-            ("Asignar Acts.", "placeholder", "#CB031E", "#DB0E37", "uploader_gui.py"),
-            ("Cambiar de Grupo", "placeholder", "#6617B6", "#5B33B8", "changeGroup.py"),
-            ("Buscar Estudiante", "search.png", "#0E42BA", "#3B82F6", "searchDB.py"),
-            ("Carga a EndPoint", "up-loading.png", "#169D82", "#18B898", "bulk_creation.py"),
+            ("Asignar Acts.", "assignment.png", "#CB031E", "#DB0E37", "uploader_gui.py"),
+            ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
+            ("Carga a EndPoint", "up-loading.png", "#0E42BA", "#3B82F6", "bulk_creation.py"),
+            ("Cambiar de Grupo", "change.png", "#DE01DE", "#E320E3", "changeGroup.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
