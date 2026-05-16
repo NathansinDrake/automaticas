@@ -26,7 +26,7 @@ class BuscadorEstudiantes(ctk.CTk):
         self.label_titulo.pack(pady=(20, 10))
 
         self.entry_termino = ctk.CTkEntry(
-            self, placeholder_text="Ingresa Nombre o ID...",
+            self, placeholder_text="Ingresa Nombre",
             width=400, height=40, font=ctk.CTkFont(size=14)
         )
         self.entry_termino.pack(pady=10)
@@ -63,7 +63,7 @@ class BuscadorEstudiantes(ctk.CTk):
         archivos_csv = seleccionar_una_carpeta()
         
         if not archivos_csv:
-            self.log("❌ No se seleccionó carpeta o no hay CSVs.")
+            self.log("❌ No se seleccionó carpeta o no hay archivo CSV.")
             self.restablecer_boton()
             return
 

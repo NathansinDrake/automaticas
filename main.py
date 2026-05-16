@@ -48,17 +48,17 @@ class GestionAbblo(ctk.CTk):
             ("Conteo Alumnos", "stat.png", "#D10924", "#DB0E37", "counter.py"),
             ("Extraer CSV", "extract.png", "#037EB7", "#188DC3", "extract.py"),
             ("Buscar Estudiante", "user.png", "#169D82", "#18B898", "search.py"),
-            ("Buscar Masivo", "exploration.png", "#0E42BA", "#3B82F6", "searchMasive.py"),
+            ("Buscar Masivo", "exploration.png", "#0E42BA", "#1153BE", "searchMasive.py"),
             ("Crear Carpeta", "folder.png", "#DE01DE", "#E320E3", "crearCarpetas.py"),
             ("Limpiar Datos", "cleaning.png", "#6617B6", "#5B33B8", "limpiador.py"),
-            ("Comparador", "compare.png", "#CD7B1D", "#E4950D", "comparador.py"),
+            ("Comparador", "compare.png", "#CF6C09", "#E69407", "comparador.py"),
         ]
     
         self.api_items = [
             ("Asignar Acts.", "assignment.png", "#CB031E", "#DB0E37", "uploader_gui.py"),
             ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
             ("Carga a EndPoint", "up-loading.png", "#0E42BA", "#3B82F6", "bulk_creation.py"),
-            ("Cambiar de Grupo", "change.png", "#DE01DE", "#E320E3", "changeGroup.py"),
+            ("Cambiar de Grupo", "change.png", "#4D5661", "#5E5E5E", "changeGroup.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
