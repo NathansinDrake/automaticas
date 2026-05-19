@@ -47,76 +47,79 @@ class BulkCreationGUI(ctk.CTk):
             self.lbl_archivo.configure(text=f"Listo: {os.path.basename(ruta)}", text_color="#10B981")
 
     def enviar_datos(self):
-        load_dotenv()
-        token = os.getenv('API_TOKEN_ABBLO')
-        
-        if not self.archivo_seleccionado or not token:
-            self.log("ERROR: Falta archivo o TOKEN_API en .env")
-            return
+        def proceso_subida():
+            load_dotenv()
+            token = os.getenv('API_TOKEN_ABBLO')
+            
+            if not self.archivo_seleccionado or not token:
+                self.log("ERROR: Falta archivo o TOKEN_API en .env")
+                return
 
-        self.log(f"🚀 Iniciando petición a: {self.url_endpoint}")
-        
-        headers = {'Authorization': f'Bearer {token.strip()}'}
-        try:
-            with open(self.archivo_seleccionado, 'rb') as f:
-                files = {'file': f}
-                
-                response = requests.request(
-                    method="GET", 
-                    url=(self.url_endpoint or ""),
-                    headers=headers, 
-                    files=files,
-                    timeout=60
-                )
-
+            self.log(f"🚀 Iniciando petición a: {self.url_endpoint}")
+            headers = {'Authorization': f'Bearer {token.strip()}'}
+            
+            response = None
             try:
-                res_data = response.json()
-            except Exception:
-                res_data = response.text
-            if response.status_code in [200, 201]:
-                self.log("✅ PROCESO FINALIZADO - DETALLE COMPLETO")
-                self.log("-" * 70)
-                
-                if isinstance(res_data, list):
-                    self.log(f"📋 Registros detectados: {len(res_data)}")
-                    self.log(f"{'EST':<4} | {'LÍNEA':<6} | {'DOCUMENTO':<15} | {'USER_ID':<8} | {'ACCIÓN'}")
+                with open(self.archivo_seleccionado, 'rb') as f:
+                    files = {'file': f}
+                    response = requests.request(
+                        method="POST",
+                        url=(self.url_endpoint or ""),
+                        headers=headers, 
+                        files=files,
+                        timeout=60
+                    )
+            except Exception as e:
+                self.log(f"⚠️ Error al conectar con el servidor: {str(e)}")
+                return
+
+            if response is not None:
+                try:
+                    res_data = response.json()
+                except Exception:
+                    res_data = response.text
+
+                if response.status_code in [200, 201]:
+                    self.log("✅ PROCESO FINALIZADO - DETALLE COMPLETO")
                     self.log("-" * 70)
-                    self.log(f"\n ")
                     
-                    for item in res_data:
-                        if isinstance(item, dict):
-                            linea = item.get('line', '?')
-                            tipo_doc = item.get('identification_type', 'N/A')
-                            num_doc = item.get('identification_number', 'N/A')
-                            user_id = item.get('id_user', 'N/A')
-                            ejecutado = item.get('executed', False)
-                            accion = item.get('action', 'none').upper()
-                            errores = item.get('error', [])
+                    if isinstance(res_data, list):
+                        self.log(f"📋 Registros detectados: {len(res_data)}")
+                        self.log(f"{'EST':<4} | {'LÍNEA':<6} | {'DOCUMENTO':<15} | {'USER_ID':<8} | {'ACCIÓN'}")
+                        self.log("-" * 70)
+                        self.log(f"\n ")
+                        
+                        for item in res_data:
+                            if isinstance(item, dict):
+                                linea = item.get('line', '?')
+                                num_doc = item.get('identification_number', 'N/A')
+                                user_id = item.get('id_user', 'N/A')
+                                ejecutado = item.get('executed', False)
+                                accion = item.get('action', 'none').upper()
+                                errores = item.get('error', [])
+                                status = "OK " if ejecutado else "ERR"
+                                user_display = str(user_id) if user_id else "-"
+                                fila_log = f"{status:<4} | L:{linea:<4} | {num_doc:<15} | {user_display:<8} | {accion}"
+                                self.log(fila_log)
 
-                            status = "OK " if ejecutado else "ERR"
-                            user_display = str(user_id) if user_id else "-"
-                            fila_log = f"{status:<4} | L:{linea:<4} | {num_doc:<15} | {user_display:<8} | {accion}"
-                            self.log(fila_log)
+                                if errores:
+                                    if isinstance(errores, list):
+                                        for err in errores:
+                                            self.log(f"   ⚠️ ERROR: {err}")
+                                    else:
+                                        self.log(f"   ⚠️ ERROR: {errores}")
+                    
+                    elif isinstance(res_data, dict):
+                        for k, v in res_data.items():
+                            self.log(f"🔸 {k}: {v}")
+                    
+                    self.log("-" * 70)
+                else:
+                    self.log(f"❌ ERROR EN SERVIDOR ({response.status_code})")
+                    self.log(f"Detalle: {str(res_data)[:200]}")
 
-                            if errores:
-                                if isinstance(errores, list):
-                                    for err in errores:
-                                        self.log(f"   ⚠️ ERROR: {err}")
-                                else:
-                                    self.log(f"   ⚠️ ERROR: {errores}")
-                
-                elif isinstance(res_data, dict):
-                    for k, v in res_data.items():
-                        self.log(f"🔸 {k}: {v}")
-                
-                self.log("-" * 70)
-
-            else:
-                self.log(f"❌ ERROR EN SERVIDOR ({response.status_code})")
-                self.log(f"Detalle: {str(res_data)[:200]}")
-
-        except Exception as e:
-            self.log(f"⚠️ Error Crítico: {str(e)}")
+        import threading
+        threading.Thread(target=proceso_subida, daemon=True).start()
 
 if __name__ == "__main__":
     app = BulkCreationGUI()
