@@ -23,7 +23,7 @@ class changeGroup(ctk.CTk):
         centrar_ventana(self, ancho, alto)
         self.configure(fg_color="#0F172A")
 
-        self.endpoint_base = os.getenv("API_ENDPOINT_CHANGE_GROUP", "").strip()
+        self.endpoint_base = os.getenv("URL_ENDPOINT_CHANGE_GROUP", "").strip()
         self.token_access  = os.getenv("API_TOKEN_ABBLO", "").strip()
 
         self.niveles = {

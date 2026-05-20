@@ -24,7 +24,7 @@ class UploaderGUI(ctk.CTk):
         centrar_ventana(self, ancho, alto)
         self.configure(fg_color="#0F172A")
 
-        self.endpoint     = os.getenv("API_ENDPOINT_CREATE_ATCTIVITY", "").strip()
+        self.endpoint     = os.getenv("URL_ENDPOINT_CREATE_ATCTIVITY", "").strip()
         self.token_access = os.getenv("API_TOKEN_PABBLO", "").strip()
 
         self.levels = {
