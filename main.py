@@ -59,7 +59,7 @@ class GestionAbblo(ctk.CTk):
             ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
             ("Carga a EndPoint", "up-loading.png", "#0E42BA", "#3B82F6", "bulk_creation.py"),
             ("Cambiar de Grupo", "change.png", "#4D5661", "#5E5E5E", "changeGroup.py"),
-            ("Login a EndPoint","login", "#855659","#833051","loginEndpoint.py"),
+            ("Login a EndPoint","login.png", "#DE01DE","#E320E3","loginEndpoint.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
