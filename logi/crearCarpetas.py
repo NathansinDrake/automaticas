@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
 
-base_path = os.path.expanduser("~/Documents/Documentacion/periodo 2026 - 1/Mayo")
+base_path = os.path.expanduser("~/Documents/Documentacion/periodo 2026 - 1/Junio")
 fecha = datetime.now().strftime("%d-%m-%Y")
 os.makedirs(base_path, exist_ok=True)
 

@@ -30,7 +30,7 @@ class UploaderGUI(ctk.CTk):
         self.levels = {
             "Nivel 1": 0, "Nivel 2": 0, "Nivel 3": 0,
             "Nivel 4": 0, "Nivel 5": 0, "Nivel 6": 0,
-            "Nivel 7": 580, "Nivel 8": 780, "Nivel 9": 0, "Nivel 10": 0,
+            "Nivel 7": 580, "Nivel 8": 583, "Nivel 9": 584, "Nivel 10": 585,
         }
 
         self.archivo_txt = None
