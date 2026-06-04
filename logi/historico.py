@@ -1,0 +1,208 @@
+import os
+import threading
+import csv
+import customtkinter as ctk
+import psycopg2
+from datetime import datetime
+from dotenv import load_dotenv
+from base_window import BaseWindow
+
+load_dotenv()
+
+
+class HistoricoEstudiante(BaseWindow):
+    APP_TITLE = "Histórico del Estudiante"
+    WIDTH = 820
+    HEIGHT = 720
+    COLOR_BARRA = "#6617B6"
+    COLOR_CONSOLE = "#5B33B8"
+    CONSOLE_HEIGHT = 260
+
+    def build_ui(self):
+        self.build_header("📋 HISTÓRICO ACADÉMICO")
+
+        frame = self.build_input_frame()
+
+        ctk.CTkLabel(
+            frame, text="ID del Estudiante:",
+            font=ctk.CTkFont(family="Bahnschrift", size=14)
+        ).pack(pady=(15, 5))
+        self.entry_id = ctk.CTkEntry(
+            frame, placeholder_text="Ej: 10349",
+            width=250, height=38, font=ctk.CTkFont(family="Consolas", size=14)
+        )
+        self.entry_id.pack(pady=5)
+        self.bind_enter(self.entry_id, self.ejecutar_consulta)
+
+        ctk.CTkLabel(
+            frame, text="Desde (AAAA-MM-DD HH:MM:SS):",
+            font=ctk.CTkFont(family="Bahnschrift", size=13)
+        ).pack(pady=(10, 5))
+        self.entry_fecha = ctk.CTkEntry(
+            frame, placeholder_text="Ej: 2026-01-01 01:01:33.000",
+            width=300, height=38, font=ctk.CTkFont(family="Consolas", size=13)
+        )
+        self.entry_fecha.insert(0, "2026-01-01 01:01:33.000")
+        self.entry_fecha.pack(pady=5)
+        self.bind_enter(self.entry_fecha, self.ejecutar_consulta)
+
+        self.build_progress(self.COLOR_BARRA)
+        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+
+        self.build_action_buttons(
+            texto_ejecutar="🔍 CONSULTAR HISTÓRICO",
+            color_ejecutar="#D946EF",
+            hover_ejecutar="#C026D3",
+            cmd_ejecutar=self.ejecutar_consulta,
+            cmd_cancelar=self.on_escape,
+        )
+
+        self.focus_first(self.entry_id)
+        self.resultados = []
+
+    def on_escape(self):
+        if hasattr(self, 'btn_cancelar') and self.btn_cancelar.cget('state') == 'normal':
+            self._cancelar = True
+            self.log("🛑 Cancelando operación...")
+
+    def ejecutar_consulta(self):
+        user_id = self.entry_id.get().strip()
+        fecha = self.entry_fecha.get().strip()
+
+        if not user_id:
+            self.log("⚠️ Ingresa el ID del estudiante.")
+            return
+        if not fecha:
+            self.log("⚠️ Ingresa la fecha límite.")
+            return
+
+        self.disable_controls(disabled=True)
+        self.clear_console()
+        self._cancelar = False
+        self.resultados = []
+        threading.Thread(target=self.proceso_consulta, args=(user_id, fecha), daemon=True).start()
+
+    def proceso_consulta(self, user_id, fecha):
+        self.log(f"🔍 Consultando histórico para ID: {user_id} desde {fecha}...")
+        self.update_progress(0, 1)
+
+        try:
+            conn = psycopg2.connect(
+                host=os.getenv('DB_HOST'),
+                database=os.getenv('DB_NAME'),
+                user=os.getenv('DB_USER'),
+                password=os.getenv('DB_PASS'),
+                port=os.getenv('DB_PORT')
+            )
+            cur = conn.cursor()
+
+            query = """
+                SELECT
+                    fa.title,
+                    ap.percentage AS porcentaje,
+                    ap.attempt AS intentos,
+                    ap.created_at,
+                    ap.updated_at,
+                    fu."name" AS unidad,
+                    fl.course_id AS nivel
+                FROM activity_percentage ap
+                INNER JOIN group_activity ga ON ap.id_group_activity = ga.id
+                INNER JOIN formulation_activity fa ON ga.id_activity = fa.id
+                INNER JOIN formulation_unit fu ON fa.activity_category_id = fu.id
+                INNER JOIN formulation_levelcourse fl ON fu.level_id = fl.id
+                WHERE ap.id_user = %s
+                  AND ap.created_at >= %s
+                ORDER BY ap.created_at DESC;
+            """
+
+            cur.execute(query, (user_id, fecha))
+            rows = cur.fetchall()
+
+            cur.close()
+            conn.close()
+
+            self.update_progress(1, 1)
+
+            if not rows:
+                self.log("❌ No se encontraron registros para este estudiante.")
+                self.reset_buttons()
+                return
+
+            self.log(f"✅ {len(rows)} registro(s) encontrado(s). Exportando...")
+            self.resultados = rows
+
+            headers = ["Actividad", "%", "Intentos", "Creado", "Actualizado", "Unidad", "Nivel"]
+            ancho_col = [50, 6, 8, 22, 22, 25, 8]
+
+            self.log("-" * sum(ancho_col))
+            cabecera = " | ".join(h.ljust(w) for h, w in zip(headers, ancho_col))
+            self.log(cabecera)
+            self.log("-" * sum(ancho_col))
+
+            for r in rows:
+                fila = [
+                    str(r[0] or "")[:48],
+                    f"{r[1] or 0}%",
+                    str(r[2] or 0),
+                    str(r[3])[:19] if r[3] else "",
+                    str(r[4])[:19] if r[4] else "",
+                    str(r[5] or "")[:23],
+                    str(r[6] or ""),
+                ]
+                linea = " | ".join(f.ljust(w) for f, w in zip(fila, ancho_col))
+                self.log(linea)
+
+            self.log("-" * sum(ancho_col))
+            self.log(f"📊 Total: {len(rows)} actividad(es).")
+
+            self._exportar(user_id, rows, headers)
+
+        except Exception as e:
+            self.log(f"❌ ERROR DE BD: {str(e)}")
+
+        self.reset_buttons()
+
+    def _exportar(self, user_id, rows, headers):
+        try:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            dir_salida = os.path.join(
+                os.path.expanduser("~"), "Documents", "Documentacion",
+                "Historico Estudiantes", f"historial_{timestamp}"
+            )
+            os.makedirs(dir_salida, exist_ok=True)
+
+            linea_sep = "-" * 80
+            txt_rows = [linea_sep, f"HISTORICO ACADEMICO - ID: {user_id}", linea_sep, ""]
+            txt_rows.append(f"{'ACTIVIDAD':<50} | {'%':<6} | {'INT':<5} | {'CREADO':<20} | {'ACTUALIZADO':<20} | {'UNIDAD':<25} | {'NIVEL'}")
+            txt_rows.append(linea_sep)
+            for r in rows:
+                txt_rows.append(
+                    f"{str(r[0] or ''):<50} | {r[1] or 0:<6} | {r[2] or 0:<5} | "
+                    f"{str(r[3] or ''):<20} | {str(r[4] or ''):<20} | "
+                    f"{str(r[5] or ''):<25} | {r[6] or ''}"
+                )
+            txt_rows.append(linea_sep)
+            txt_rows.append(f"TOTAL: {len(rows)} registro(s).")
+
+            ruta_txt = os.path.join(dir_salida, "historico.txt")
+            with open(ruta_txt, "w", encoding="utf-8") as f:
+                f.write("\n".join(txt_rows))
+            self.log(f"📄 TXT guardado: {ruta_txt}")
+
+            ruta_csv = os.path.join(dir_salida, "historico.csv")
+            with open(ruta_csv, "w", newline="", encoding="utf-8-sig") as f:
+                writer = csv.writer(f)
+                writer.writerow(headers)
+                writer.writerows(rows)
+            self.log(f"📄 CSV guardado: {ruta_csv}")
+
+            self.log(f"📁 Carpeta: {os.path.abspath(dir_salida)}")
+            self.log("✅ Exportación completada.")
+
+        except Exception as e:
+            self.log(f"❌ Error al exportar: {e}")
+
+
+if __name__ == "__main__":
+    app = HistoricoEstudiante()
+    app.mainloop()
