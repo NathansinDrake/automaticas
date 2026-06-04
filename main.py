@@ -132,8 +132,7 @@ class GestionAbblo(ctk.CTk):
         if os.path.exists(ruta_script):
             try:
                 subprocess.Popen(
-                    [sys.executable, ruta_script],
-                    creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == 'nt' else 0
+                    [sys.executable, ruta_script]
                 )
             except Exception as e:
                 messagebox.showerror("Error", f"Fallo al ejecutar:\n{e}")

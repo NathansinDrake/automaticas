@@ -19,6 +19,11 @@ class BaseWindow(ctk.CTk):
         self._cancelar = False
         self.build_ui()
         self.bind("<Escape>", lambda e: self.on_escape())
+        self.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    def on_close(self):
+        self._cancelar = True
+        self.destroy()
 
     # ── Window geometry ────────────────────────────────────────
 

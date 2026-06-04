@@ -51,8 +51,8 @@ class HistoricoEstudiante(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🔍 CONSULTAR HISTÓRICO",
-            color_ejecutar="#D946EF",
-            hover_ejecutar="#C026D3",
+            color_ejecutar="#6617B6",
+            hover_ejecutar="#5B33B8",
             cmd_ejecutar=self.ejecutar_consulta,
             cmd_cancelar=self.on_escape,
         )
@@ -132,7 +132,7 @@ class HistoricoEstudiante(BaseWindow):
             self.resultados = rows
 
             headers = ["Actividad", "%", "Intentos", "Creado", "Actualizado", "Unidad", "Nivel"]
-            ancho_col = [50, 6, 8, 22, 22, 25, 8]
+            ancho_col = [54, 6, 8, 22, 22, 25, 8]
 
             self.log("-" * sum(ancho_col))
             cabecera = " | ".join(h.ljust(w) for h, w in zip(headers, ancho_col))
@@ -141,12 +141,12 @@ class HistoricoEstudiante(BaseWindow):
 
             for r in rows:
                 fila = [
-                    str(r[0] or "")[:48],
+                    str(r[0] or "")[:54],
                     f"{r[1] or 0}%",
                     str(r[2] or 0),
                     str(r[3])[:19] if r[3] else "",
                     str(r[4])[:19] if r[4] else "",
-                    str(r[5] or "")[:23],
+                    str(r[5] or "")[:25],
                     str(r[6] or ""),
                 ]
                 linea = " | ".join(f.ljust(w) for f, w in zip(fila, ancho_col))
@@ -173,11 +173,11 @@ class HistoricoEstudiante(BaseWindow):
 
             linea_sep = "-" * 80
             txt_rows = [linea_sep, f"HISTORICO ACADEMICO - ID: {user_id}", linea_sep, ""]
-            txt_rows.append(f"{'ACTIVIDAD':<50} | {'%':<6} | {'INT':<5} | {'CREADO':<20} | {'ACTUALIZADO':<20} | {'UNIDAD':<25} | {'NIVEL'}")
+            txt_rows.append(f"{'ACTIVIDAD':<54} | {'%':<6} | {'INTENTOS':<5} | {'CREADO':<20} | {'ACTUALIZADO':<20} | {'UNIDAD':<25} | {'NIVEL'}")
             txt_rows.append(linea_sep)
             for r in rows:
                 txt_rows.append(
-                    f"{str(r[0] or ''):<50} | {r[1] or 0:<6} | {r[2] or 0:<5} | "
+                    f"{str(r[0] or ''):<54} | {r[1] or 0:<6} | {r[2] or 0:<5} | "
                     f"{str(r[3] or ''):<20} | {str(r[4] or ''):<20} | "
                     f"{str(r[5] or ''):<25} | {r[6] or ''}"
                 )

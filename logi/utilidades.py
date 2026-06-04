@@ -76,13 +76,11 @@ def seleccionar_multiples_carpetas():
     root.withdraw()
     root.attributes('-topmost', True)
     rutas = []
-    print("📂 Modo Masivo: Selecciona carpetas (Cancela para terminar)")
     while True:
         carpeta = filedialog.askdirectory(title="Selecciona carpeta para añadir al escaneo")
         if not carpeta:
             break
         rutas.append(carpeta)
-        print(f"✅ Añadida: {carpeta}")
     root.destroy()
     return buscar_csvs_en_rutas(rutas)
 
@@ -93,7 +91,6 @@ def seleccionar_una_carpeta():
     carpeta = filedialog.askdirectory(title="Selecciona la carpeta de trabajo")
     root.destroy()
     if carpeta:
-        print(f"📂 Carpeta seleccionada: {carpeta}")
         return buscar_csvs_en_rutas([carpeta])
     return []
 
