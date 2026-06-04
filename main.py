@@ -7,33 +7,34 @@ from PIL import Image
 
 ctk.set_appearance_mode("dark")
 
+
 class GestionAbblo(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Gestión Abblo 2.0")
+        self.title("Gestion Abblo 3.0")
         ancho_ventana = 600
         alto_ventana = 650
         self.centrar_ventana(ancho_ventana, alto_ventana)
         self.configure(fg_color="#0F172A")
 
-        self.ruta_assets = os.path.join(os.path.dirname(__file__),"logi", "assets")
+        self.ruta_assets = os.path.join(os.path.dirname(__file__), "logi", "assets")
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
         self.header_label = ctk.CTkLabel(
-            self, 
-            text="PANEL DE CONTROL", 
+            self,
+            text="PANEL DE CONTROL",
             font=ctk.CTkFont(family="Segoe UI", size=18, weight="bold"),
             text_color="#F8FAFC"
         )
         self.header_label.grid(row=0, column=0, pady=(20, 5))
 
         self.tabview = ctk.CTkTabview(
-            self, 
-            fg_color="#1E293B", 
-            corner_radius=15, 
+            self,
+            fg_color="#1E293B",
+            corner_radius=15,
             segmented_button_fg_color="#0F172A",
             segmented_button_selected_color="#3B82F6",
             segmented_button_selected_hover_color="#2563EB",
@@ -53,20 +54,22 @@ class GestionAbblo(ctk.CTk):
             ("Limpiar Datos", "cleaning.png", "#6617B6", "#5B33B8", "limpiador.py"),
             ("Comparador", "compare.png", "#CF6C09", "#E69407", "comparador.py"),
         ]
-    
+
         self.api_items = [
             ("Asignar Acts.", "assignment.png", "#CB031E", "#DB0E37", "uploader_gui.py"),
             ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
             ("Carga a EndPoint", "up-loading.png", "#0E42BA", "#3B82F6", "bulk_creation.py"),
             ("Cambiar de Grupo", "change.png", "#4D5661", "#5E5E5E", "changeGroup.py"),
-            ("Login a EndPoint","login.png", "#DE01DE","#E320E3","loginEndpoint.py"),
+            ("Login a EndPoint", "login.png", "#DE01DE", "#E320E3", "loginEndpoint.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
         self.llenar_pestaña_grilla(self.tabview.tab("☁️ Consultas / EndPoint"), self.api_items)
 
-        self.footer = ctk.CTkLabel(self, text="Gestionador de apps v2.0", 
-                                    font=ctk.CTkFont(size=12), text_color="#64748B")
+        self.footer = ctk.CTkLabel(
+            self, text="Gestionador de apps v3.0",
+            font=ctk.CTkFont(size=12), text_color="#64748B"
+        )
         self.footer.grid(row=2, column=0, pady=20)
 
     def centrar_ventana(self, ancho, alto):
@@ -80,23 +83,23 @@ class GestionAbblo(ctk.CTk):
         if nombre_archivo == "placeholder":
             return None
         ruta = os.path.join(self.ruta_assets, nombre_archivo)
-        
+
         if os.path.exists(ruta):
             try:
                 img = Image.open(ruta)
                 return ctk.CTkImage(light_image=img, dark_image=img, size=(19, 19))
             except Exception as e:
-                print(f"⚠️ No se pudo cargar {nombre_archivo}: {e}")
+                print(f"[!!] No se pudo cargar {nombre_archivo}: {e}")
                 return None
         else:
-            print(f"❌ No existe: {ruta}")
-            
+            print(f"[ERR] No existe: {ruta}")
+
         return None
 
     def llenar_pestaña_grilla(self, tab_objeto, items):
         tab_objeto.grid_columnconfigure(0, weight=1)
         tab_objeto.grid_columnconfigure(1, weight=1)
-        
+
         for i, (texto, img_name, color, h_color, archivo) in enumerate(items):
             fila = i // 2
             columna = i % 2
@@ -119,7 +122,7 @@ class GestionAbblo(ctk.CTk):
             btn.grid(row=fila, column=columna, padx=15, pady=10, sticky="ew")
 
     def animar_y_ejecutar(self, boton, archivo, color_original):
-        boton.configure(fg_color="#475569", text_color="#CBD5E1") 
+        boton.configure(fg_color="#475569", text_color="#CBD5E1")
         self.after(150, lambda: boton.configure(fg_color=color_original, text_color="#FFFFFF"))
         self.after(250, lambda: self.ejecutar_archivo(archivo))
 
@@ -127,12 +130,15 @@ class GestionAbblo(ctk.CTk):
         ruta_script = os.path.join(os.path.dirname(__file__), "logi", nombre_archivo)
         if os.path.exists(ruta_script):
             try:
-                subprocess.Popen([sys.executable, ruta_script], 
-                                 creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == 'nt' else 0)
+                subprocess.Popen(
+                    [sys.executable, ruta_script],
+                    creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == 'nt' else 0
+                )
             except Exception as e:
                 messagebox.showerror("Error", f"Fallo al ejecutar:\n{e}")
         else:
             messagebox.showwarning("No encontrado", f"No existe el archivo:\n{ruta_script}")
+
 
 if __name__ == "__main__":
     app = GestionAbblo()

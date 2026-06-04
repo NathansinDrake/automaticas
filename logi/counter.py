@@ -2,71 +2,56 @@ import os
 import threading
 import pandas as pd
 from datetime import datetime
-import customtkinter as ctk
+from utilidades import seleccionar_una_carpeta, leer_csv_seguro
+from base_window import BaseWindow
 
-from utilidades import (
-    seleccionar_una_carpeta, 
-    leer_csv_seguro, 
-    centrar_ventana, 
-    construir_consola, 
-    construir_progreso,
-    construir_botones_accion
-)
 
-class ContadorEstudiantes(ctk.CTkToplevel):
-    def __init__(self, master=None):
-        super().__init__(master)
-        self.title("Contador de Estudiantes")
-        self.ancho, self.alto = 650, 550
-        centrar_ventana(self, self.ancho, self.alto)
-        self.configure(fg_color="#0F172A")
-        self.after(100, self.lift)
+class ContadorEstudiantes(BaseWindow):
+    APP_TITLE = "Contador de Estudiantes"
+    WIDTH = 650
+    HEIGHT = 550
+    COLOR_BARRA = "#CD7B1D"
+    COLOR_CONSOLE = "#10B981"
 
-        self.label_titulo = ctk.CTkLabel(
-            self, text="📈 CONTEO Y EXPORTACIÓN", 
-            font=ctk.CTkFont(size=20, weight="bold"), 
-            text_color="#CD7B1D"
-
+    def build_ui(self):
+        self.build_header("📈 CONTEO Y EXPORTACIÓN", "#CD7B1D")
+        self.build_progress(self.COLOR_BARRA)
+        self.build_console()
+        self.build_action_buttons(
+            texto_ejecutar="📊 INICIAR Y GUARDAR",
+            color_ejecutar="#CD7B1D",
+            hover_ejecutar="#B46912",
+            cmd_ejecutar=self.iniciar_conteo,
+            cmd_cancelar=self.on_escape,
         )
-        self.label_titulo.pack(pady=(25, 15))
-
-        construir_progreso(self, color_barra="#CD7B1D")
-        construir_consola(self)
-        construir_botones_accion(
-            self, "📊 INICIAR Y GUARDAR", "#CD7B1D", "#B46912",
-            self.iniciar_conteo, self.cancelar_operacion
-        )
-
-        self.detener = False
         self.resultados_data = []
 
-    def cancelar_operacion(self):
-        self.detener = True
-        self.log("🛑 Deteniendo y guardando lo procesado...")
+    def on_escape(self):
+        if hasattr(self, 'btn_cancelar') and self.btn_cancelar.cget('state') == 'normal':
+            self._cancelar = True
+            self.log("🛑 Deteniendo y guardando lo procesado...")
 
     def iniciar_conteo(self):
-        self.btn_ejecutar.configure(state="disabled", text="PROCESANDO...")
-        self.btn_cancelar.configure(state="normal")
-        self.detener = False
-        self.resultados_data = [] 
-
+        self.disable_controls(disabled=True)
+        self._cancelar = False
+        self.resultados_data = []
         threading.Thread(target=self.proceso_conteo, daemon=True).start()
 
     def proceso_conteo(self):
-
         archivos_csv = seleccionar_una_carpeta()
 
         if not archivos_csv:
             self.log("❌ No se seleccionó carpeta.")
-            self.restablecer_boton()
+            self.reset_buttons()
             return
 
         total_archivos = len(archivos_csv)
         total_global = 0
 
         for i, ruta in enumerate(archivos_csv, 1):
-            if self.detener: break
-            self.actualizar_progreso(i, total_archivos)
+            if self._cancelar:
+                break
+            self.update_progress(i, total_archivos)
 
             df = leer_csv_seguro(ruta)
             if df is not None:
@@ -78,21 +63,32 @@ class ContadorEstudiantes(ctk.CTkToplevel):
 
         if self.resultados_data:
             self.guardar_reporte(total_global)
+        else:
+            self.log("⚠️ No se encontraron datos para guardar.")
 
-        self.restablecer_boton()
+        self.reset_buttons()
 
     def guardar_reporte(self, total):
-
         try:
-            output_dir = "resultados_conteo"
+            output_dir = "C:/Users/parti/Documents/Documentacion/Conteos Estudiante/reporte 20261"
             if not os.path.exists(output_dir):
                 os.makedirs(output_dir)
-            self.log(f"\n\nTOTAL FINAL: {total}")
+
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = f"conteo_alumnos_{timestamp}.xlsx"
+            ruta_final = os.path.join(output_dir, filename)
+
+            df_reporte = pd.DataFrame(self.resultados_data)
+            total_row = pd.DataFrame([{"Archivo": "TOTAL GENERAL", "Cantidad": total, "Ruta": ""}])
+            df_reporte = pd.concat([df_reporte, total_row], ignore_index=True)
+
+            df_reporte.to_excel(ruta_final, index=False)
+            self.log(f"💾 Reporte guardado: {ruta_final}")
+            self.log(f"\n📊 TOTAL FINAL: {total}")
         except Exception as e:
-            self.log(f"❌ Error al guardar CSV: {e}")
+            self.log(f"❌ Error al guardar reporte: {e}")
+
 
 if __name__ == "__main__":
-    app = ctk.CTk()
-    app.withdraw()
-    win = ContadorEstudiantes(app)
-    app.mainloop() 
+    app = ContadorEstudiantes()
+    app.mainloop()

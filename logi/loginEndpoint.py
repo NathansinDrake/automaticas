@@ -1,65 +1,70 @@
-import customtkinter as ctk
-import requests
 import os
 import threading
-from dotenv import load_dotenv
-from utilidades import centrar_ventana, construir_consola
+import requests
+import customtkinter as ctk
+from api_client import ApiClient
+from base_window import BaseWindow
 
-load_dotenv()
 
-ctk.set_appearance_mode("dark")
+class LoginAdminGUI(BaseWindow):
+    APP_TITLE = "Autenticación - Administrador"
+    WIDTH = 500
+    HEIGHT = 520
 
-class LoginAdminGUI(ctk.CTk):
     def __init__(self):
+        self.api = ApiClient(None, "URL_AUTH_ADMIN")
         super().__init__()
 
-        self.title("Autenticación - Administrador")
-        self.configure(fg_color="#0F172A")
-        
-        centrar_ventana(self, 500, 550)
-
-        self.url_auth = os.getenv('URL_AUTH_ADMIN', '').strip()
-
+    def build_ui(self):
         ctk.CTkLabel(
-            self, 
-            text="🔐 INICIO DE SESIÓN ADMIN", 
-            font=("Bahnschrift", 18, "bold"),
+            self, text="🔐 INICIO DE SESIÓN ADMIN",
+            font=ctk.CTkFont(family="Bahnschrift", size=18, weight="bold"),
             text_color="#F8FAFC"
         ).pack(pady=(25, 5))
 
         ctk.CTkLabel(
-            self, 
-            text="Acceso exclusivo al ecosistema Abblo", 
-            font=("Segoe UI", 12),
+            self, text="Acceso exclusivo al ecosistema Abblo",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
             text_color="#64748B"
         ).pack(pady=(0, 20))
 
-        ctk.CTkLabel(self, text="CORREO ELECTRÓNICO:", font=("Segoe UI", 11, "bold"), text_color="#94A3B8").pack(anchor="w", padx=45)
-        self.txt_usuario = ctk.CTkEntry(self, placeholder_text="ejemplo@abblo.com", height=40, fg_color="#1E293B", border_color="#334155")
+        ctk.CTkLabel(
+            self, text="CORREO ELECTRÓNICO:",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            text_color="#94A3B8"
+        ).pack(anchor="w", padx=45)
+
+        self.txt_usuario = ctk.CTkEntry(
+            self, placeholder_text="ejemplo@abblo.com",
+            height=40, fg_color="#1E293B", border_color="#334155"
+        )
         self.txt_usuario.pack(fill="x", padx=40, pady=(5, 15))
-        
         if os.getenv('EMAIL_ADMIN'):
             self.txt_usuario.insert(0, os.getenv('EMAIL_ADMIN'))
 
-        ctk.CTkLabel(self, text="CONTRASEÑA:", font=("Segoe UI", 11, "bold"), text_color="#94A3B8").pack(anchor="w", padx=45)
-        self.txt_password = ctk.CTkEntry(self, placeholder_text="••••••••••••", show="*", height=40, fg_color="#1E293B", border_color="#334155")
+        ctk.CTkLabel(
+            self, text="CONTRASEÑA:",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            text_color="#94A3B8"
+        ).pack(anchor="w", padx=45)
+
+        self.txt_password = ctk.CTkEntry(
+            self, placeholder_text="contraseña del administrador",
+            show="*", height=40, fg_color="#1E293B", border_color="#334155"
+        )
+        self.txt_password.insert(0, "Prueba2023$")
         self.txt_password.pack(fill="x", padx=40, pady=(5, 25))
-        
-        if os.getenv('PASSWORD_ADMIN'):
-            self.txt_password.insert(0, os.getenv('PASSWORD_ADMIN'))
 
         self.btn_login = ctk.CTkButton(
-            self, 
-            text="INGRESAR AL SISTEMA", 
-            fg_color="#3B82F6", 
-            hover_color="#2563EB",
-            height=45, 
-            font=("Bahnschrift", 14, "bold"),
+            self, text="INGRESAR AL SISTEMA",
+            fg_color="#3B82F6", hover_color="#2563EB",
+            height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"),
             command=self.iniciar_peticion_login
         )
         self.btn_login.pack(fill="x", padx=40, pady=(0, 20))
 
-        construir_consola(self, alto=130)
+        self.build_console("#60A5FA", 130)
+        self.bind_enter(self.txt_password, self.iniciar_peticion_login)
 
     def iniciar_peticion_login(self):
         threading.Thread(target=self.ejecutar_login, daemon=True).start()
@@ -72,47 +77,36 @@ class LoginAdminGUI(ctk.CTk):
             self.log("⚠️ ERROR: Por favor rellena todos los campos.")
             return
 
-        if not self.url_auth:
+        if not self.api.endpoint:
             self.log("❌ ERROR: No se detectó 'URL_AUTH_ADMIN' en el archivo .env")
             return
 
         self.log("⏳ Verificando credenciales con el servidor...")
         self.btn_login.configure(state="disabled", text="VERIFICANDO...")
 
-        payload = {
-            "email": usuario,
-            "password": password
-        }
+        payload = {"email": usuario, "password": password}
 
         try:
-            response = requests.post(
-                url=self.url_auth,
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=15
+            response = self.api.post_json(
+                payload,
+                extra_headers={"Content-Type": "application/json"}
             )
+            res_data = self.api.parse_response(response)
 
-            try:
-                res_data = response.json()
-            except Exception:
-                res_data = None
-
-            if response.status_code in [200, 201] and res_data is not None:
+            if self.api.is_ok(response.status_code) and isinstance(res_data, dict):
                 token = res_data.get('access_token')
-                
-                if token:
-                    self.log("✅ AUTENTICACIÓN EXISTOSA")
-                    self.log("-" * 65)
-                    self.log(f"🔑 ACCESS_TOKEN ENCONTRADO:")
-                    self.log(f"\n")
-                    self.log(f"{token}")
-                    self.log(f"\n")
-                    self.log("-" * 65)
 
+                if token:
+                    self.log("✅ AUTENTICACIÓN EXITOSA")
+                    self.log("-" * 65)
+                    self.log("🔑 ACCESS_TOKEN ENCONTRADO:")
+                    self.log("")
+                    self.log(f"{token}")
+                    self.log("")
+                    self.log("-" * 65)
                 else:
-                    self.log("⚠️ Alerta: El servidor respondió OK, pero no se encontró 'access_token' en el JSON.")
+                    self.log("⚠️ El servidor respondió OK, pero no se encontró 'access_token'.")
                     self.log(f"Estructura recibida: {res_data}")
-                
             else:
                 self.log(f"❌ ACCESO DENEGADO ({response.status_code})")
                 if isinstance(res_data, dict) and "message" in res_data:
@@ -126,8 +120,9 @@ class LoginAdminGUI(ctk.CTk):
             self.log("🚫 Error: No se pudo establecer conexión.")
         except Exception as e:
             self.log(f"⚠️ Error inesperado: {str(e)}")
-        
+
         self.btn_login.configure(state="normal", text="INGRESAR AL SISTEMA")
+
 
 if __name__ == "__main__":
     app = LoginAdminGUI()

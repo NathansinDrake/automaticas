@@ -2,7 +2,22 @@ import pandas as pd
 import os
 import tkinter as tk
 from tkinter import filedialog
-import customtkinter as ctk
+
+# ── Constantes compartidas ─────────────────────────────────────────
+
+COLUMNAS_EXCLUIDAS = ["name", "llave", "Name", "Llave"]
+
+PATHS = {
+    "DOCS_BASE": os.path.expanduser("~/Documents/Documentacion"),
+    "REPORTES_DIR": os.path.join(
+        os.path.expanduser("~"), "Documents", "Documentacion", "Reportes_Abblo"
+    ),
+    "PERIODOS_DIR": os.path.join(
+        os.path.expanduser("~"), "Documents", "Documentacion", "periodo 2026 - 1"
+    ),
+}
+
+# ── CSV helpers ───────────────────────────────────────────────────
 
 def leer_csv_seguro(ruta):
     try:
@@ -22,6 +37,39 @@ def buscar_csvs_en_rutas(lista_de_carpetas):
                 if file.lower().endswith(".csv") and "consolidado" not in file.lower():
                     archivos_csv.append(os.path.join(root_dir, file))
     return archivos_csv
+
+def normalizar_columnas(df):
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    col_periodo = next((c for c in df.columns if 'period' in c or 'ciclo' in c), None)
+    if col_periodo:
+        valores_periodo = df[col_periodo]
+        df = df.drop(columns=[c for c in df.columns if 'period' in c or 'ciclo' in c])
+        df.insert(0, 'period', valores_periodo)
+    df = df.loc[:, ~df.columns.duplicated()]
+    return df
+
+def buscar_en_csvs(archivos, termino):
+    resultados = []
+    for ruta in archivos:
+        df = leer_csv_seguro(ruta)
+        if df is not None:
+            mask = df.apply(
+                lambda row: row.astype(str).str.contains(termino, case=False).any(),
+                axis=1
+            )
+            coincidencias = df[mask]
+            if not coincidencias.empty:
+                resultados.append((ruta, coincidencias))
+    return resultados
+
+def extraer_nivel_columna(df):
+    col_lower = [str(c).lower().strip() for c in df.columns]
+    for i, nombre in enumerate(col_lower):
+        if 'level' in nombre or 'nivel' in nombre:
+            return i
+    return None
+
+# ── File selection ────────────────────────────────────────────────
 
 def seleccionar_multiples_carpetas():
     root = tk.Tk()
@@ -49,105 +97,10 @@ def seleccionar_una_carpeta():
         return buscar_csvs_en_rutas([carpeta])
     return []
 
-def centrar_ventana(ventana, ancho, alto):
-    ventana.update_idletasks()
-    pantalla_ancho = ventana.winfo_screenwidth()
-    pantalla_alto = ventana.winfo_screenheight()
-    
-    x = (pantalla_ancho // 2) - (ancho // 3)
-    y = (pantalla_alto // 2) - (alto // 2)
-    
-    ventana.geometry(f"{ancho}x{alto}+{x}+{y}")
-
-def construir_consola(ventana, color_texto="#10B981", alto=180):
-
-    ctk.CTkLabel(
-        ventana,
-        text="DETALLE DE LA OPERACIÓN:",
-        font=ctk.CTkFont(size=11, weight="bold"),
-        text_color="#94A3B8",
-    ).pack(anchor="w", padx=35)
-
-    ventana.consola = ctk.CTkTextbox(
-        ventana,
-        height=alto,
-        fg_color="#020617",
-        text_color=color_texto,
-        font=ctk.CTkFont(family="Consolas", size=11),
-    )
-    ventana.consola.pack(padx=40, pady=(5, 10), fill="x")
-
-    def _log_ui(msg):
-        ventana.consola.insert("end", f"> {msg}\n")
-        ventana.consola.see("end")
-
-    def log(msg):
-        ventana.after(0, _log_ui, msg)
-
-    ventana.log = log
-
-
-def construir_progreso(ventana, color_barra="#3B82F6"):
-
-    ventana.progress_label = ctk.CTkLabel(
-        ventana,
-        text="",
-        font=ctk.CTkFont(family="Consolas", size=11),
-        text_color="#94A3B8",
-    )
-    ventana.progress_label.pack(anchor="w", padx=45)
-
-    ventana.progress_bar = ctk.CTkProgressBar(
-        ventana, width=470, height=10, progress_color=color_barra
-    )
-    ventana.progress_bar.set(0)
-    ventana.progress_bar.pack(padx=40, pady=(2, 8))
-
-    def _progreso_ui(actual, total):
-        p = actual / total if total else 0
-        ventana.progress_bar.set(p)
-        ventana.progress_label.configure(
-            text=f"Progreso: {actual}/{total}  ({p * 100:.1f}%)"
-        )
-
-    def actualizar_progreso(actual, total):
-        ventana.after(0, _progreso_ui, actual, total)
-
-    ventana.actualizar_progreso = actualizar_progreso
-
-
-def construir_botones_accion(ventana, texto_ejecutar, color_ejecutar, hover_ejecutar,
-                              cmd_ejecutar, cmd_cancelar):
-    frame_botones = ctk.CTkFrame(ventana, fg_color="transparent")
-    frame_botones.pack(pady=(0, 10))
-
-    ventana.btn_ejecutar = ctk.CTkButton(
-        frame_botones,
-        text=texto_ejecutar,
-        height=45,
-        font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
-        fg_color=color_ejecutar,
-        hover_color=hover_ejecutar,
-        command=cmd_ejecutar,
-    )
-    ventana.btn_ejecutar.pack(side="left", padx=(0, 10))
-
-    ventana.btn_cancelar = ctk.CTkButton(
-        frame_botones,
-        text="✖ CANCELAR",
-        height=45,
-        font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
-        fg_color="#DC2626",
-        hover_color="#B91C1C",
-        state="disabled",
-        command=cmd_cancelar,
-    )
-    ventana.btn_cancelar.pack(side="left")
-
-    def restablecer_boton(texto_reset=texto_ejecutar):
-        ventana.after(0, lambda: (
-            ventana.btn_ejecutar.configure(state="normal", text=texto_reset),
-            ventana.btn_cancelar.configure(state="disabled"),
-        ))
-
-    ventana.restablecer_boton = restablecer_boton
+def seleccionar_un_archivo(titulo, tipos=None):
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    ruta = filedialog.askopenfilename(title=titulo, filetypes=tipos or [])
+    root.destroy()
+    return ruta
