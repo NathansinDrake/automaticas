@@ -24,7 +24,7 @@ class ApiClient:
 
     def get(self, endpoint=None, params=None):
         return requests.get(
-            endpoint or self.endpoint,
+            endpoint or self.endpoint or "",
             params=params,
             headers=self._headers(),
             timeout=15
@@ -35,7 +35,7 @@ class ApiClient:
         if extra_headers:
             h.update(extra_headers)
         return requests.post(
-            endpoint or self.endpoint,
+            endpoint or self.endpoint or "",
             json=payload,
             headers=h,
             timeout=15
@@ -46,7 +46,7 @@ class ApiClient:
             files = {field_name: f}
             return requests.request(
                 method="POST",
-                url=endpoint or self.endpoint,
+                url=endpoint or self.endpoint or "",
                 headers=self._headers(),
                 files=files,
                 timeout=timeout

@@ -47,25 +47,29 @@ class BaseApiGUI(BaseWindow):
         self.nivel_var = ctk.StringVar(value=list(levels.keys())[0])
         ctk.CTkLabel(
             self.frame_inputs, text="Seleccionar Nivel:",
-            font=ctk.CTkFont(family="Bahnschrift", size=14)
-        ).pack(pady=(15, 5))
+            font=ctk.CTkFont(family="Bahnschrift", size=13)
+        ).pack(pady=(12, 4))
         self.nivel_menu = ctk.CTkOptionMenu(
             self.frame_inputs, variable=self.nivel_var,
             values=list(levels.keys()),
-            fg_color=self.COLOR_ACCENT, button_color=self.COLOR_HOVER
+            fg_color=self.COLOR_ACCENT, button_color=self.COLOR_HOVER,
+            font=ctk.CTkFont(family="Bahnschrift", size=13),
+            height=36
         )
-        self.nivel_menu.pack(pady=5)
+        self.nivel_menu.pack(pady=4)
 
     def build_file_picker(self):
         ctk.CTkLabel(
             self.frame_inputs, text="Archivo con identificaciones (.txt):",
-            font=ctk.CTkFont(family="Bahnschrift", size=14)
-        ).pack(pady=(15, 5))
+            font=ctk.CTkFont(family="Bahnschrift", size=13)
+        ).pack(pady=(12, 4))
         self.btn_archivo = ctk.CTkButton(
             self.frame_inputs, text="📂 Cargar IDs (.txt)",
-            fg_color="#4B5563", command=self.seleccionar_archivo
+            fg_color="#4B5563", command=self.seleccionar_archivo,
+            font=ctk.CTkFont(family="Bahnschrift", size=13),
+            height=36
         )
-        self.btn_archivo.pack(pady=5)
+        self.btn_archivo.pack(pady=4)
 
     def seleccionar_archivo(self):
         path = filedialog.askopenfilename(
@@ -95,7 +99,7 @@ class BaseApiGUI(BaseWindow):
             self._cancelar = False
             threading.Thread(target=self.proceso_principal, daemon=True).start()
 
-    def validar_campos(self):
+    def validar_campos(self) -> bool:
         return True
 
     def _validar_env(self):
@@ -105,13 +109,13 @@ class BaseApiGUI(BaseWindow):
             return False
         return True
 
-    def get_metodo(self):
+    def get_metodo(self) -> str:
         return "POST"
 
-    def get_payload(self, uid):
+    def get_payload(self, uid) -> dict:
         return {}
 
-    def get_params(self, uid):
+    def get_params(self, uid) -> dict:
         return {}
 
     def procesar_respuesta(self, uid, response):

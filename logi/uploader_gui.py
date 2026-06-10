@@ -6,9 +6,12 @@ from base_api_gui import BaseApiGUI
 
 class UploaderGUI(BaseApiGUI):
     APP_TITLE = "Asignador de Actividades"
+    WIDTH = 700
+    HEIGHT = 740
     COLOR_ACCENT = "#059669"
     COLOR_HOVER = "#047857"
     COLOR_BARRA = "#3B82F6"
+    CONSOLE_HEIGHT = 130
     DELAY = 0.6
     API_TOKEN_VAR = "API_TOKEN_PABBLO"
     API_ENDPOINT_VAR = "URL_ENDPOINT_CREATE_ATCTIVITY"
@@ -24,21 +27,40 @@ class UploaderGUI(BaseApiGUI):
         self.build_file_picker()
 
         ctk.CTkLabel(
+            self.frame_inputs, text="",
+            font=ctk.CTkFont(size=6)
+        ).pack()
+
+        ctk.CTkLabel(
+            self.frame_inputs, text="─── FECHAS DEL PERIODO ───",
+            font=ctk.CTkFont(family="Bahnschrift", size=11, weight="bold"),
+            text_color="#64748B"
+        ).pack(pady=(5, 8))
+
+        ctk.CTkLabel(
             self.frame_inputs, text="Fecha Inicio (AAAA-MM-DD):",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(10, 2))
-        self.start_date_entry = ctk.CTkEntry(self.frame_inputs, width=200)
+            font=ctk.CTkFont(family="Bahnschrift", size=12)
+        ).pack()
+        self.start_date_entry = ctk.CTkEntry(
+            self.frame_inputs, width=220, height=34,
+            font=ctk.CTkFont(family="Consolas", size=12),
+            placeholder_text="2026-01-01"
+        )
         self.start_date_entry.insert(0, "2026-01-01")
-        self.start_date_entry.pack(pady=5)
+        self.start_date_entry.pack(pady=(2, 4))
         self.bind_enter(self.start_date_entry, self.confirmar_y_ejecutar)
 
         ctk.CTkLabel(
             self.frame_inputs, text="Fecha Final (AAAA-MM-DD):",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(10, 2))
-        self.final_date_entry = ctk.CTkEntry(self.frame_inputs, width=200)
+            font=ctk.CTkFont(family="Bahnschrift", size=12)
+        ).pack()
+        self.final_date_entry = ctk.CTkEntry(
+            self.frame_inputs, width=220, height=34,
+            font=ctk.CTkFont(family="Consolas", size=12),
+            placeholder_text="2026-12-31"
+        )
         self.final_date_entry.insert(0, "2026-12-31")
-        self.final_date_entry.pack(pady=5)
+        self.final_date_entry.pack(pady=(2, 5))
         self.bind_enter(self.final_date_entry, self.confirmar_y_ejecutar)
 
     def validar_campos(self):

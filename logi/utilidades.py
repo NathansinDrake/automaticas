@@ -3,8 +3,6 @@ import os
 import tkinter as tk
 from tkinter import filedialog
 
-# ── Constantes compartidas ─────────────────────────────────────────
-
 COLUMNAS_EXCLUIDAS = ["name", "llave", "Name", "Llave"]
 
 PATHS = {
@@ -16,8 +14,6 @@ PATHS = {
         os.path.expanduser("~"), "Documents", "Documentacion", "periodo 2026 - 1"
     ),
 }
-
-# ── CSV helpers ───────────────────────────────────────────────────
 
 def leer_csv_seguro(ruta):
     try:
@@ -68,8 +64,6 @@ def extraer_nivel_columna(df):
         if 'level' in nombre or 'nivel' in nombre:
             return i
     return None
-
-# ── File selection ────────────────────────────────────────────────
 
 def seleccionar_multiples_carpetas():
     root = tk.Tk()

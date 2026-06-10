@@ -24,11 +24,11 @@ class HistoricoEstudiante(BaseWindow):
         frame = self.build_input_frame()
 
         ctk.CTkLabel(
-            frame, text="ID del Estudiante:",
+            frame, text="Cédula del Estudiante:",
             font=ctk.CTkFont(family="Bahnschrift", size=14)
         ).pack(pady=(15, 5))
         self.entry_id = ctk.CTkEntry(
-            frame, placeholder_text="Ej: 10349",
+            frame, placeholder_text="Ej: 1723456789",
             width=250, height=38, font=ctk.CTkFont(family="Consolas", size=14)
         )
         self.entry_id.pack(pady=5)
@@ -66,11 +66,11 @@ class HistoricoEstudiante(BaseWindow):
             self.log("🛑 Cancelando operación...")
 
     def ejecutar_consulta(self):
-        user_id = self.entry_id.get().strip()
+        cedula = self.entry_id.get().strip()
         fecha = self.entry_fecha.get().strip()
 
-        if not user_id:
-            self.log("⚠️ Ingresa el ID del estudiante.")
+        if not cedula:
+            self.log("⚠️ Ingresa la cédula del estudiante.")
             return
         if not fecha:
             self.log("⚠️ Ingresa la fecha límite.")
@@ -80,10 +80,10 @@ class HistoricoEstudiante(BaseWindow):
         self.clear_console()
         self._cancelar = False
         self.resultados = []
-        threading.Thread(target=self.proceso_consulta, args=(user_id, fecha), daemon=True).start()
+        threading.Thread(target=self.proceso_consulta, args=(cedula, fecha), daemon=True).start()
 
-    def proceso_consulta(self, user_id, fecha):
-        self.log(f"🔍 Consultando histórico para ID: {user_id} desde {fecha}...")
+    def proceso_consulta(self, cedula, fecha):
+        self.log(f"🔍 Buscando cédula {cedula} en BD...")
         self.update_progress(0, 1)
 
         try:
@@ -95,6 +95,21 @@ class HistoricoEstudiante(BaseWindow):
                 port=os.getenv('DB_PORT')
             )
             cur = conn.cursor()
+
+            cur.execute(
+                "SELECT id_user FROM profile WHERE identification_number = %s;",
+                (cedula,)
+            )
+            row_id = cur.fetchone()
+            if not row_id:
+                self.log(f"❌ La cédula {cedula} no existe en profile.")
+                cur.close()
+                conn.close()
+                self.reset_buttons()
+                return
+
+            id_user = row_id[0]
+            self.log(f"✅ Cédula {cedula} → id_user={id_user}")
 
             query = """
                 SELECT
@@ -112,10 +127,10 @@ class HistoricoEstudiante(BaseWindow):
                 INNER JOIN formulation_levelcourse fl ON fu.level_id = fl.id
                 WHERE ap.id_user = %s
                   AND ap.created_at >= %s
-                ORDER BY ap.created_at DESC;
+                ORDER BY fu.id, ap.created_at ASC;
             """
 
-            cur.execute(query, (user_id, fecha))
+            cur.execute(query, (id_user, fecha))
             rows = cur.fetchall()
 
             cur.close()
@@ -124,7 +139,7 @@ class HistoricoEstudiante(BaseWindow):
             self.update_progress(1, 1)
 
             if not rows:
-                self.log("❌ No se encontraron registros para este estudiante.")
+                self.log(f"❌ No se encontraron registros para la cédula {cedula} (id_user={id_user}).")
                 self.reset_buttons()
                 return
 
@@ -155,24 +170,24 @@ class HistoricoEstudiante(BaseWindow):
             self.log("-" * sum(ancho_col))
             self.log(f"📊 Total: {len(rows)} actividad(es).")
 
-            self._exportar(user_id, rows, headers)
+            self._exportar(cedula, id_user, rows, headers)
 
         except Exception as e:
             self.log(f"❌ ERROR DE BD: {str(e)}")
 
         self.reset_buttons()
 
-    def _exportar(self, user_id, rows, headers):
+    def _exportar(self, cedula, id_user, rows, headers):
         try:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             dir_salida = os.path.join(
                 os.path.expanduser("~"), "Documents", "Documentacion",
-                "Historico Estudiantes", f"historial_{timestamp}"
+                "Historico Estudiantes", f"historial_{cedula}"
             )
             os.makedirs(dir_salida, exist_ok=True)
 
             linea_sep = "-" * 80
-            txt_rows = [linea_sep, f"HISTORICO ACADEMICO - ID: {user_id}", linea_sep, ""]
+            txt_rows = [linea_sep, f"HISTORICO ACADEMICO - Cedula: {cedula} | id_user: {id_user}", linea_sep, ""]
             txt_rows.append(f"{'ACTIVIDAD':<54} | {'%':<6} | {'INTENTOS':<5} | {'CREADO':<20} | {'ACTUALIZADO':<20} | {'UNIDAD':<25} | {'NIVEL'}")
             txt_rows.append(linea_sep)
             for r in rows:
@@ -184,12 +199,12 @@ class HistoricoEstudiante(BaseWindow):
             txt_rows.append(linea_sep)
             txt_rows.append(f"TOTAL: {len(rows)} registro(s).")
 
-            ruta_txt = os.path.join(dir_salida, "historico.txt")
+            ruta_txt = os.path.join(dir_salida, f"{cedula}.txt")
             with open(ruta_txt, "w", encoding="utf-8") as f:
                 f.write("\n".join(txt_rows))
             self.log(f"📄 TXT guardado: {ruta_txt}")
 
-            ruta_csv = os.path.join(dir_salida, "historico.csv")
+            ruta_csv = os.path.join(dir_salida, f"{cedula}.csv")
             with open(ruta_csv, "w", newline="", encoding="utf-8-sig") as f:
                 writer = csv.writer(f)
                 writer.writerow(headers)

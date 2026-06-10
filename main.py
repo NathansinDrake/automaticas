@@ -13,8 +13,8 @@ class GestionAbblo(ctk.CTk):
         super().__init__()
 
         self.title("Gestion Abblo 3.0")
-        ancho_ventana = 600
-        alto_ventana = 650
+        ancho_ventana = 620
+        alto_ventana = 550
         self.centrar_ventana(ancho_ventana, alto_ventana)
         self.configure(fg_color="#0F172A")
 
@@ -43,7 +43,8 @@ class GestionAbblo(ctk.CTk):
         self.tabview.grid(row=1, column=0, padx=20, pady=20, sticky="nsew")
 
         self.tabview.add("📊 Utilidades de Datos")
-        self.tabview.add("☁️ Consultas / EndPoint")
+        self.tabview.add("🔍 Consultas DB")
+        self.tabview.add("☁️ EndPoint API")
 
         self.datos_items = [
             ("Conteo Alumnos", "stat.png", "#D10924", "#DB0E37", "counter.py"),
@@ -52,20 +53,26 @@ class GestionAbblo(ctk.CTk):
             ("Buscar Masivo", "exploration.png", "#0E42BA", "#1153BE", "searchMasive.py"),
             ("Crear Carpeta", "folder.png", "#DE01DE", "#E320E3", "crearCarpetas.py"),
             ("Limpiar Datos", "cleaning.png", "#6617B6", "#5B33B8", "limpiador.py"),
-            ("Comparador", "compare.png", "#CF6C09", "#E69407", "comparador.py"),
+            ("Reporte Casos", "cleaning.png", "#B45309", "#92400E", "generar_reporte_casos.py"),
+        ]
+
+        self.db_items = [
+            ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
+            ("Rastreo DB", "exploration.png", "#0891B2", "#0E7490", "searchMasiveDB.py"),
+            ("Hist. Alumno", "down.png", "#6617B6", "#5B33B8", "historico.py"),
+            ("Hist. Masivo", "down.png", "#D946EF", "#C026D3", "historicoMasive.py"),
         ]
 
         self.api_items = [
             ("Asignar Acts.", "assignment.png", "#CB031E", "#DB0E37", "uploader_gui.py"),
-            ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
             ("Carga a EndPoint", "up-loading.png", "#0E42BA", "#3B82F6", "bulk_creation.py"),
             ("Cambiar de Grupo", "change.png", "#4D5661", "#5E5E5E", "changeGroup.py"),
             ("Login a EndPoint", "login.png", "#DE01DE", "#E320E3", "loginEndpoint.py"),
-            ("Hist. Alumno", "down.png", "#6617B6", "#5B33B8", "historico.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
-        self.llenar_pestaña_grilla(self.tabview.tab("☁️ Consultas / EndPoint"), self.api_items)
+        self.llenar_pestaña_grilla(self.tabview.tab("🔍 Consultas DB"), self.db_items)
+        self.llenar_pestaña_grilla(self.tabview.tab("☁️ EndPoint API"), self.api_items)
 
         self.footer = ctk.CTkLabel(
             self, text="Gestionador de apps v3.0",
@@ -88,7 +95,7 @@ class GestionAbblo(ctk.CTk):
         if os.path.exists(ruta):
             try:
                 img = Image.open(ruta)
-                return ctk.CTkImage(light_image=img, dark_image=img, size=(19, 19))
+                return ctk.CTkImage(light_image=img, dark_image=img, size=(22, 22))
             except Exception as e:
                 print(f"[!!] No se pudo cargar {nombre_archivo}: {e}")
                 return None
@@ -112,15 +119,15 @@ class GestionAbblo(ctk.CTk):
                 text=texto,
                 image=img_icon,
                 compound="top",
-                height=75,
-                font=ctk.CTkFont(family="Bahnschrift", size=14 if img_icon else 16, weight="bold"),
+                height=65,
+                font=ctk.CTkFont(family="Bahnschrift", size=13 if img_icon else 15, weight="bold"),
                 fg_color=color,
                 hover_color=h_color,
-                corner_radius=12,
+                corner_radius=10,
                 text_color="#FFFFFF"
             )
             btn.configure(command=lambda b=btn, a=archivo, c=color: self.animar_y_ejecutar(b, a, c))
-            btn.grid(row=fila, column=columna, padx=15, pady=10, sticky="ew")
+            btn.grid(row=fila, column=columna, padx=12, pady=8, sticky="ew")
 
     def animar_y_ejecutar(self, boton, archivo, color_original):
         boton.configure(fg_color="#475569", text_color="#CBD5E1")
