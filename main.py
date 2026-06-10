@@ -52,14 +52,14 @@ class GestionAbblo(ctk.CTk):
             ("Buscar Estudiante", "user.png", "#169D82", "#18B898", "search.py"),
             ("Buscar Masivo", "exploration.png", "#0E42BA", "#1153BE", "searchMasive.py"),
             ("Crear Carpeta", "folder.png", "#DE01DE", "#E320E3", "crearCarpetas.py"),
-            ("Limpiar Datos", "cleaning.png", "#6617B6", "#5B33B8", "limpiador.py"),
-            ("Reporte Casos", "cleaning.png", "#B45309", "#92400E", "generar_reporte_casos.py"),
+            ("Limpiar Datos", "cleaning.png", "#680148", "#7B0E59", "limpiador.py"),
+            ("Reporte Casos", "compare.png", "#EC6C25", "#D06028", "generar_reporte_casos.py"),
         ]
 
         self.db_items = [
             ("Buscar Estudiante", "search.png", "#169D82", "#18B898", "searchDB.py"),
             ("Rastreo DB", "exploration.png", "#0891B2", "#0E7490", "searchMasiveDB.py"),
-            ("Hist. Alumno", "down.png", "#6617B6", "#5B33B8", "historico.py"),
+            ("Hist. Alumno", "down.png", "#680148", "#7B0E59", "historico.py"),
             ("Hist. Masivo", "down.png", "#D946EF", "#C026D3", "historicoMasive.py"),
         ]
 
