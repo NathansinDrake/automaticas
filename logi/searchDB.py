@@ -221,17 +221,8 @@ class BuscadorDB(BaseWindow):
                            id_grupo_bd, grupo_nombre_bd, docente_bd):
         nom_doc_real = docente_real.get("nom_docente", "") if docente_real else ""
         doc_id_real = docente_real.get("doc_docente", "") if docente_real else ""
-        fec_fin_real = ""
-        if docente_real:
-            raw = docente_real.get("fec_fin") or ""
-            fec_fin_real = raw[:10] if len(raw) >= 10 else raw
-
         nom_doc_bd = docente_bd.get("nom_docente", "") if docente_bd else ""
         doc_id_bd = docente_bd.get("doc_docente", "") if docente_bd else ""
-        fec_fin_bd = ""
-        if docente_bd:
-            raw = docente_bd.get("fec_fin") or ""
-            fec_fin_bd = raw[:10] if len(raw) >= 10 else raw
 
         coinciden = id_grupo_bd and id_grupo_real == id_grupo_bd
 
@@ -247,15 +238,11 @@ class BuscadorDB(BaseWindow):
             self.log(f"  Grupo: {grupo_nombre_bd or grupo_real}")
             if nom_doc_real:
                 self.log(f"  Docente: {nom_doc_real} {doc_id_real}")
-            if fec_fin_real:
-                self.log(f"  Fecha fin: {fec_fin_real}")
             self.log("")
             self.log("📋 TEXTO PARA COPIAR Y PEGAR:")
             self.log("-" * 55)
             self.log(f"Usuario: {cedula}")
-            self.log(f"Nivel: {materia} \u2014 {grupo_nombre_bd or grupo_real} \u2014 {nom_doc_real or 'PENDIENTE'}{f' {doc_id_real}' if doc_id_real else ''}")
-            if fec_fin_real:
-                self.log(f"Fecha fin: {fec_fin_real}")
+            self.log(f"Nivel actual: {materia} \u2014 {grupo_nombre_bd or grupo_real} \u2014 {nom_doc_real or 'PENDIENTE'}{f' {doc_id_real}' if doc_id_real else ''}")
             self.log("-" * 55)
         else:
             self.log("          ❌ NO COINCIDEN")
@@ -267,15 +254,11 @@ class BuscadorDB(BaseWindow):
             self.log(f"  Materia: {materia}")
             self.log(f"  Grupo: {grupo_nombre_bd or 'SIN ASIGNAR'}")
             self.log(f"  Docente: {nom_doc_bd or 'PENDIENTE'}{f' {doc_id_bd}' if doc_id_bd else ''}")
-            if fec_fin_bd:
-                self.log(f"  Fecha fin: {fec_fin_bd}")
             self.log("")
             self.log("  \u2500\u2500 DEBER\u00cdA ESTAR (Endpoint) \u2500\u2500")
             self.log(f"  Materia: {materia}")
             self.log(f"  Grupo: {grupo_real}")
             self.log(f"  Docente: {nom_doc_real or 'PENDIENTE'}{f' {doc_id_real}' if doc_id_real else ''}")
-            if fec_fin_real:
-                self.log(f"  Fecha fin: {fec_fin_real}")
             self.log("")
             self.log("📋 TEXTO PARA COPIAR Y PEGAR:")
             self.log("-" * 55)
