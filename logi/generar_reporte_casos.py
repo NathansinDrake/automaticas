@@ -11,12 +11,12 @@ class GenerarReporteCasos(BaseWindow):
     APP_TITLE = "Generar Reporte de Casos"
     WIDTH = 650
     HEIGHT = 680
-    COLOR_BARRA = "#B45309"
-    COLOR_CONSOLE = "#B45309"
+    COLOR_BARRA = "#680148"
+    COLOR_CONSOLE = "#D946EF"
     CONSOLE_HEIGHT = 200
 
     def build_ui(self):
-        self.build_header("📋 GENERAR REPORTE DE CASOS", "#B45309")
+        self.build_header("📋 GENERAR REPORTE DE CASOS", "#680148")
 
         frame = self.build_input_frame()
 
@@ -46,7 +46,7 @@ class GenerarReporteCasos(BaseWindow):
         self.chk_solo_activo = ctk.CTkCheckBox(
             frame, text="Incluir solo casos con datos completos",
             font=ctk.CTkFont(family="Bahnschrift", size=12),
-            fg_color="#B45309", hover_color="#92400E",
+            fg_color="#680148", hover_color="#7B0E59",
             onvalue=True, offvalue=False
         )
         self.chk_solo_activo.pack(pady=5)
@@ -56,8 +56,8 @@ class GenerarReporteCasos(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🚀 GENERAR REPORTE",
-            color_ejecutar="#B45309",
-            hover_ejecutar="#92400E",
+            color_ejecutar="#680148",
+            hover_ejecutar="#7B0E59",
             cmd_ejecutar=self.generar,
             cmd_cancelar=self.on_escape,
         )

@@ -14,8 +14,8 @@ class HistoricoEstudiante(BaseWindow):
     APP_TITLE = "Histórico del Estudiante"
     WIDTH = 820
     HEIGHT = 720
-    COLOR_BARRA = "#6617B6"
-    COLOR_CONSOLE = "#5B33B8"
+    COLOR_BARRA = "#680148"
+    COLOR_CONSOLE = "#D946EF"
     CONSOLE_HEIGHT = 260
 
     def build_ui(self):
@@ -51,8 +51,8 @@ class HistoricoEstudiante(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🔍 CONSULTAR HISTÓRICO",
-            color_ejecutar="#6617B6",
-            hover_ejecutar="#5B33B8",
+            color_ejecutar="#680148",
+            hover_ejecutar="#7B0E59",
             cmd_ejecutar=self.ejecutar_consulta,
             cmd_cancelar=self.on_escape,
         )

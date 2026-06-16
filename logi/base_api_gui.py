@@ -14,6 +14,7 @@ class BaseApiGUI(BaseWindow):
     COLOR_ACCENT = "#3B82F6"
     COLOR_HOVER = "#2563EB"
     COLOR_BARRA = "#3B82F6"
+    COLOR_CONSOLE = "#3B82F6"
     NIVELES_MAP = {}
     DELAY = 0.5
     API_TOKEN_VAR = ""
@@ -26,7 +27,7 @@ class BaseApiGUI(BaseWindow):
         super().__init__()
 
     def build_ui(self):
-        self.build_header(self.APP_TITLE.upper())
+        self.build_header(self.APP_TITLE.upper(), self.COLOR_ACCENT)
         self.frame_inputs = self.build_input_frame()
         self.build_api_fields()
         self.build_progress()

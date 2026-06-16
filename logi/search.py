@@ -9,10 +9,11 @@ class BuscadorEstudiantes(BaseWindow):
     APP_TITLE = "Buscador Visual de Estudiantes"
     WIDTH = 820
     HEIGHT = 550
-    COLOR_BARRA = "#10B981"
+    COLOR_BARRA = "#680148"
+    COLOR_CONSOLE = "#D946EF"
 
     def build_ui(self):
-        self.build_header("👤 BUSCADOR DE ESTUDIANTES", "#10B981")
+        self.build_header("👤 BUSCADOR DE ESTUDIANTES", "#680148")
 
         self.entry_termino = ctk.CTkEntry(
             self, placeholder_text="Ingresa Nombre o ID",
@@ -26,8 +27,8 @@ class BuscadorEstudiantes(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🔍 BUSCAR",
-            color_ejecutar="#10B981",
-            hover_ejecutar="#059669",
+            color_ejecutar="#680148",
+            hover_ejecutar="#7B0E59",
             cmd_ejecutar=self.iniciar_busqueda,
             cmd_cancelar=self.on_escape,
         )

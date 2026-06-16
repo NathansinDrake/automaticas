@@ -10,6 +10,8 @@ class BulkCreationGUI(BaseWindow):
     APP_TITLE = "Carga Masiva Académica"
     WIDTH = 600
     HEIGHT = 550
+    COLOR_BARRA = "#0C4A6E"
+    COLOR_CONSOLE = "#22D3EE"
 
     def __init__(self):
         self.api = ApiClient("API_TOKEN_ABBLO", "URL_BULK_CREATION")
@@ -17,7 +19,7 @@ class BulkCreationGUI(BaseWindow):
         super().__init__()
 
     def build_ui(self):
-        self.build_header("CARGA MASIVA (BODY CSV)")
+        self.build_header("CARGA MASIVA (BODY CSV)", "#0C4A6E")
 
         ctk.CTkLabel(
             self, text="Token detectado en .env",
@@ -36,12 +38,12 @@ class BulkCreationGUI(BaseWindow):
         )
         self.lbl_archivo.pack()
 
-        self.build_progress("#21A62C")
-        self.build_console("#10B981", 150)
+        self.build_progress()
+        self.build_console()
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR CARGA",
-            color_ejecutar="#21A62C",
-            hover_ejecutar="#166534",
+            color_ejecutar="#0C4A6E",
+            hover_ejecutar="#075985",
             cmd_ejecutar=self.confirmar_y_enviar,
             cmd_cancelar=self.on_escape,
         )

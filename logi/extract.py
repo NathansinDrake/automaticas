@@ -18,15 +18,17 @@ class ReporteSoporteApp(BaseWindow):
     APP_TITLE = "Reporte Automático - Soporte Abblo"
     WIDTH = 550
     HEIGHT = 500
+    COLOR_BARRA = "#0C4A6E"
+    COLOR_CONSOLE = "#22D3EE"
 
     def build_ui(self):
-        self.build_header("📊 GENERADOR DE REPORTES")
+        self.build_header("📊 GENERADOR DE REPORTES", "#0C4A6E")
         self.build_progress()
         self.build_console()
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR PROCESO",
-            color_ejecutar="#3B82F6",
-            hover_ejecutar="#2563EB",
+            color_ejecutar="#0C4A6E",
+            hover_ejecutar="#075985",
             cmd_ejecutar=self.iniciar_hilo,
             cmd_cancelar=self.on_escape,
         )
