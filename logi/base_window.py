@@ -116,7 +116,7 @@ class BaseWindow(ctk.CTk):
 
     def _log_ui(self, msg):
         if hasattr(self, 'consola'):
-            self.consola.insert("end", f"> {msg}\n")
+            self.consola.insert("end", f"{msg}\n")
             self.consola.see("end")
 
     def update_progress(self, actual, total):

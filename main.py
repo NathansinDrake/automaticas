@@ -69,7 +69,6 @@ class GestionAbblo(ctk.CTk):
             ("Cambiar de Grupo", "change.png", "#680148", "#7B0E59", "changeGroup.py"),
             ("Login a EndPoint", "login.png", "#0C4A6E", "#075985", "loginEndpoint.py"),
             ("Fecha Fin Grupo", "exploration.png", "#680148", "#7B0E59", "extraer_grupos.py"),
-            ("Grupo + Fecha Fin", "search.png", "#0C4A6E", "#075985", "consulta_grupo.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)
