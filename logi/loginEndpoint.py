@@ -57,7 +57,7 @@ class LoginAdminGUI(BaseWindow):
 
         self.btn_login = ctk.CTkButton(
             self, text="INGRESAR AL SISTEMA",
-            fg_color="#0C4A6E", hover_color="#075985",
+            fg_color="#07537E", hover_color="#1481BB",
             height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"),
             command=self.iniciar_peticion_login
         )

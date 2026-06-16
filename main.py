@@ -47,28 +47,28 @@ class GestionAbblo(ctk.CTk):
         self.tabview.add("☁️ EndPoint API")
 
         self.datos_items = [
-            ("Conteo Alumnos", "stat.png", "#680148", "#7B0E59", "counter.py"),
-            ("Extraer CSV", "extract.png", "#0C4A6E", "#075985", "extract.py"),
-            ("Buscar Estudiante", "user.png", "#680148", "#7B0E59", "search.py"),
-            ("Buscar Masivo", "exploration.png", "#0C4A6E", "#075985", "searchMasive.py"),
-            ("Crear Carpeta", "folder.png", "#680148", "#7B0E59", "crearCarpetas.py"),
-            ("Limpiar Datos", "cleaning.png", "#0C4A6E", "#075985", "limpiador.py"),
-            ("Reporte Casos", "compare.png", "#680148", "#7B0E59", "generar_reporte_casos.py"),
+            ("Conteo Alumnos", "stat.png", "#B90F83", "#8E0061", "counter.py"),
+            ("Extraer CSV", "extract.png", "#07537E", "#1481BB", "extract.py"),
+            ("Buscar Estudiante", "user.png", "#B90F83", "#8E0061", "search.py"),
+            ("Buscar Masivo", "exploration.png", "#07537E", "#1481BB", "searchMasive.py"),
+            ("Crear Carpeta", "folder.png", "#B90F83", "#8E0061", "crearCarpetas.py"),
+            ("Limpiar Datos", "cleaning.png", "#07537E", "#1481BB", "limpiador.py"),
+            ("Reporte Casos", "compare.png", "#B90F83", "#8E0061", "generar_reporte_casos.py"),
         ]
 
         self.db_items = [
-            ("Buscar Estudiante", "search.png", "#680148", "#7B0E59", "searchDB.py"),
-            ("Rastreo DB", "exploration.png", "#0C4A6E", "#075985", "searchMasiveDB.py"),
-            ("Hist. Alumno", "down.png", "#680148", "#7B0E59", "historico.py"),
-            ("Hist. Masivo", "down.png", "#0C4A6E", "#075985", "historicoMasive.py"),
+            ("Buscar Estudiante", "search.png", "#B90F83", "#8E0061", "searchDB.py"),
+            ("Rastreo DB", "exploration.png", "#07537E", "#1481BB", "searchMasiveDB.py"),
+            ("Hist. Alumno", "down.png", "#B90F83", "#8E0061", "historico.py"),
+            ("Hist. Masivo", "down.png", "#07537E", "#1481BB", "historicoMasive.py"),
         ]
 
         self.api_items = [
-            ("Asignar Acts.", "assignment.png", "#680148", "#7B0E59", "uploader_gui.py"),
-            ("Carga a EndPoint", "up-loading.png", "#0C4A6E", "#075985", "bulk_creation.py"),
-            ("Cambiar de Grupo", "change.png", "#680148", "#7B0E59", "changeGroup.py"),
-            ("Login a EndPoint", "login.png", "#0C4A6E", "#075985", "loginEndpoint.py"),
-            ("Fecha Fin Grupo", "exploration.png", "#680148", "#7B0E59", "extraer_grupos.py"),
+            ("Asignar Acts.", "assignment.png", "#B90F83", "#8E0061", "uploader_gui.py"),
+            ("Carga a EndPoint", "up-loading.png", "#07537E", "#1481BB", "bulk_creation.py"),
+            ("Cambiar de Grupo", "change.png", "#B90F83", "#8E0061", "changeGroup.py"),
+            ("Login a EndPoint", "login.png", "#07537E", "#1481BB", "loginEndpoint.py"),
+            ("Fecha Fin Grupo", "exploration.png", "#B90F83", "#8E0061", "extraer_grupos.py"),
         ]
 
         self.llenar_pestaña_grilla(self.tabview.tab("📊 Utilidades de Datos"), self.datos_items)

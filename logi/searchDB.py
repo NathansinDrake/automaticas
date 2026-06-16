@@ -13,8 +13,8 @@ class BuscadorDB(BaseWindow):
     APP_TITLE = "Buscar Estudiante - BD + API"
     WIDTH = 750
     HEIGHT = 620
-    COLOR_ACCENT = "#680148"
-    COLOR_HOVER = "#7B0E59"
+    COLOR_ACCENT = "#B90F83"
+    COLOR_HOVER = "#8E0061"
     COLOR_CONSOLE = "#D946EF"
     CONSOLE_HEIGHT = 200
 
@@ -22,7 +22,7 @@ class BuscadorDB(BaseWindow):
     URL_DOCENTES = "http://190.60.75.134/searches/ingles_docente_grupo.json"
 
     def build_ui(self):
-        self.build_header("🔍 BUSCAR ESTUDIANTE", "#680148")
+        self.build_header("🔍 BUSCAR ESTUDIANTE", "#B90F83")
 
         frame = self.build_input_frame()
 

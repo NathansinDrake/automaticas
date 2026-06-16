@@ -5,9 +5,9 @@ from base_api_gui import BaseApiGUI
 
 class ChangeGroup(BaseApiGUI):
     APP_TITLE = "Cambio de Grupo"
-    COLOR_ACCENT = "#680148"
-    COLOR_HOVER = "#7B0E59"
-    COLOR_BARRA = "#680148"
+    COLOR_ACCENT = "#B90F83"
+    COLOR_HOVER = "#8E0061"
+    COLOR_BARRA = "#B90F83"
     COLOR_CONSOLE = "#D946EF"
     DELAY = 0.5
     API_TOKEN_VAR = "API_TOKEN_ABBLO"

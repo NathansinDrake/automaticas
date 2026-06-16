@@ -20,7 +20,7 @@ class ExtraerGrupos(BaseWindow):
     URL_DOCENTES = "http://190.60.75.134/searches/ingles_docente_grupo.json"
 
     def build_ui(self):
-        self.build_header("📋 EXTRAER GRUPOS POR FECHA", "#680148")
+        self.build_header("📋 EXTRAER GRUPOS POR FECHA", "#B90F83")
 
         frame = self.build_input_frame()
 
@@ -61,13 +61,13 @@ class ExtraerGrupos(BaseWindow):
 
         self.btn_ejecutar = ctk.CTkButton(
             self, text="🔍 EJECUTAR",
-            fg_color="#680148", hover_color="#7B0E59",
+            fg_color="#B90F83", hover_color="#8E0061",
             height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"),
             command=self.ejecutar
         )
         self.btn_ejecutar.pack(pady=(12, 0))
 
-        self.build_progress("#680148")
+        self.build_progress("#B90F83")
         self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
         self.focus_first(self.entry_periodo)
 

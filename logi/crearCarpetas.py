@@ -12,7 +12,7 @@ class CrearCarpetasGUI(BaseWindow):
     HEIGHT = 400
 
     def build_ui(self):
-        self.build_header("📁 CREAR CARPETA DE TRABAJO", "#680148")
+        self.build_header("📁 CREAR CARPETA DE TRABAJO", "#B90F83")
 
         self.frame_info = ctk.CTkFrame(
             self, fg_color="#1E293B", corner_radius=15,
@@ -31,7 +31,7 @@ class CrearCarpetasGUI(BaseWindow):
 
         self.btn_crear = ctk.CTkButton(
             self, text="📁 CREAR CARPETA",
-            fg_color="#680148", hover_color="#7B0E59",
+            fg_color="#B90F83", hover_color="#8E0061",
             height=45, font=ctk.CTkFont(family="Bahnschrift", size=15, weight="bold"),
             command=self.crear_carpeta
         )

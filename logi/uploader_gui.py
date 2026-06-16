@@ -8,9 +8,9 @@ class UploaderGUI(BaseApiGUI):
     APP_TITLE = "Asignador de Actividades"
     WIDTH = 700
     HEIGHT = 740
-    COLOR_ACCENT = "#680148"
-    COLOR_HOVER = "#7B0E59"
-    COLOR_BARRA = "#680148"
+    COLOR_ACCENT = "#B90F83"
+    COLOR_HOVER = "#8E0061"
+    COLOR_BARRA = "#B90F83"
     COLOR_CONSOLE = "#D946EF"
     CONSOLE_HEIGHT = 130
     DELAY = 0.6

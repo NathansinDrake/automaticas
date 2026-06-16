@@ -12,7 +12,7 @@ class LimpiadorGUI(BaseWindow):
     APP_TITLE = "Limpiador de Columnas"
     WIDTH = 550
     HEIGHT = 480
-    COLOR_BARRA = "#0C4A6E"
+    COLOR_BARRA = "#07537E"
     COLOR_CONSOLE = "#22D3EE"
 
     def build_ui(self):
@@ -34,8 +34,8 @@ class LimpiadorGUI(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🧹 INICIAR LIMPIEZA",
-            color_ejecutar="#0C4A6E",
-            hover_ejecutar="#075985",
+            color_ejecutar="#07537E",
+            hover_ejecutar="#1481BB",
             cmd_ejecutar=self.iniciar_limpieza,
             cmd_cancelar=self.on_escape,
         )

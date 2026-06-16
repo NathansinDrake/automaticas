@@ -10,17 +10,17 @@ class ContadorEstudiantes(BaseWindow):
     APP_TITLE = "Contador de Estudiantes"
     WIDTH = 650
     HEIGHT = 550
-    COLOR_BARRA = "#680148"
+    COLOR_BARRA = "#B90F83"
     COLOR_CONSOLE = "#D946EF"
 
     def build_ui(self):
-        self.build_header("📈 CONTEO Y EXPORTACIÓN", "#680148")
+        self.build_header("📈 CONTEO Y EXPORTACIÓN", "#B90F83")
         self.build_progress(self.COLOR_BARRA)
         self.build_console()
         self.build_action_buttons(
             texto_ejecutar="📊 INICIAR Y GUARDAR",
-            color_ejecutar="#680148",
-            hover_ejecutar="#7B0E59",
+            color_ejecutar="#B90F83",
+            hover_ejecutar="#8E0061",
             cmd_ejecutar=self.iniciar_conteo,
             cmd_cancelar=self.on_escape,
         )

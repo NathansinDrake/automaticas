@@ -15,12 +15,12 @@ class HistoricoMasivo(BaseWindow):
     APP_TITLE = "Histórico Masivo"
     WIDTH = 820
     HEIGHT = 720
-    COLOR_BARRA = "#0C4A6E"
+    COLOR_BARRA = "#07537E"
     COLOR_CONSOLE = "#22D3EE"
     CONSOLE_HEIGHT = 220
 
     def build_ui(self):
-        self.build_header("📋 HISTÓRICO MASIVO", "#0C4A6E")
+        self.build_header("📋 HISTÓRICO MASIVO", "#07537E")
 
         frame = self.build_input_frame()
 
@@ -57,8 +57,8 @@ class HistoricoMasivo(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR HISTÓRICO MASIVO",
-            color_ejecutar="#0C4A6E",
-            hover_ejecutar="#075985",
+            color_ejecutar="#07537E",
+            hover_ejecutar="#1481BB",
             cmd_ejecutar=self.iniciar_consulta,
             cmd_cancelar=self.on_escape,
         )
