@@ -180,7 +180,10 @@ class ExtraerGrupos(BaseWindow):
             self.log("📋 TEXTO PARA COPIAR Y PEGAR:")
             self.log("-" * 55)
             self.log(f"Usuario: {cedula}")
-            self.log(f"Nivel: {materia} \u2014 {num_grupo} \u2014 {nom_doc} {doc_id}".strip())
+            self.log(f"Nombre: {nombre}")
+            self.log(f"Materia: {materia}")
+            self.log(f"Grupo: {num_grupo}")
+            self.log(f"Docente: {nom_doc} {doc_id}".strip())
             self.log(f"Fecha fin: {fec_fin}")
             self.log("-" * 55)
         else:

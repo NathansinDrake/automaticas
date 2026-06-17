@@ -242,7 +242,13 @@ class BuscadorDB(BaseWindow):
             self.log("📋 TEXTO PARA COPIAR Y PEGAR:")
             self.log("-" * 55)
             self.log(f"Usuario: {cedula}")
-            self.log(f"Nivel actual: {materia} \u2014 {grupo_nombre_bd or grupo_real} \u2014 {nom_doc_real or 'PENDIENTE'}{f' {doc_id_real}' if doc_id_real else ''}")
+            self.log(f"Nombre: {nombre}")
+            self.log(f"Materia: {materia}")
+            self.log(f"Grupo: {grupo_nombre_bd or grupo_real}")
+            if nom_doc_real:
+                self.log(f"Docente: {nom_doc_real} {doc_id_real}".strip())
+            else:
+                self.log("Docente: PENDIENTE")
             self.log("-" * 55)
         else:
             self.log("          ❌ NO COINCIDEN")
@@ -263,8 +269,17 @@ class BuscadorDB(BaseWindow):
             self.log("📋 TEXTO PARA COPIAR Y PEGAR:")
             self.log("-" * 55)
             self.log(f"Usuario: {cedula}")
-            self.log(f"Nivel activo: {materia} \u2014 {grupo_nombre_bd or 'SIN ASIGNAR'} \u2014 {nom_doc_bd or 'PENDIENTE'}{f' {doc_id_bd}' if doc_id_bd else ''}")
-            self.log(f"Deber\u00eda estar: {materia} \u2014 {grupo_real} \u2014 {nom_doc_real or 'PENDIENTE'}{f' {doc_id_real}' if doc_id_real else ''}")
+            self.log(f"Nombre: {nombre}")
+            self.log("")
+            self.log("-- NIVEL ACTIVO (BD) --")
+            self.log(f"Materia: {materia}")
+            self.log(f"Grupo: {grupo_nombre_bd or 'SIN ASIGNAR'}")
+            self.log(f"Docente: {nom_doc_bd or 'PENDIENTE'}{f' {doc_id_bd}' if doc_id_bd else ''}")
+            self.log("")
+            self.log("-- DEBER\u00cdA ESTAR (Endpoint) --")
+            self.log(f"Materia: {materia}")
+            self.log(f"Grupo: {grupo_real}")
+            self.log(f"Docente: {nom_doc_real or 'PENDIENTE'}{f' {doc_id_real}' if doc_id_real else ''}")
             self.log("-" * 55)
             self.after(0, lambda: messagebox.showwarning(
                 "\u26a0\ufe0f Discrepancia detectada",
