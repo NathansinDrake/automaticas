@@ -112,22 +112,25 @@ class HistoricoEstudiante(BaseWindow):
             self.log(f"✅ Cédula {cedula} → id_user={id_user}")
 
             query = """
-                SELECT
-                    fa.title,
-                    ap.percentage AS porcentaje,
-                    ap.attempt AS intentos,
-                    ap.created_at,
-                    ap.updated_at,
-                    fu."name" AS unidad,
-                    fl.course_id AS nivel
-                FROM activity_percentage ap
-                INNER JOIN group_activity ga ON ap.id_group_activity = ga.id
-                INNER JOIN formulation_activity fa ON ga.id_activity = fa.id
-                INNER JOIN formulation_unit fu ON fa.activity_category_id = fu.id
-                INNER JOIN formulation_levelcourse fl ON fu.level_id = fl.id
-                WHERE ap.id_user = %s
-                  AND ap.created_at >= %s
-                ORDER BY fu.id, ap.created_at ASC;
+                SELECT * FROM (
+                    SELECT
+                        fa.title AS actividad,
+                        ap.percentage AS porcentaje,
+                        ap.attempt AS intentos,
+                        ap.created_at,
+                        ap.updated_at,
+                        fu."name" AS unidad,
+                        fl."name" AS nivel
+                    FROM activity_percentage ap
+                    LEFT JOIN group_activity ga ON ap.id_group_activity = ga.id
+                    LEFT JOIN formulation_activity fa ON ga.id_activity = fa.id
+                    LEFT JOIN formulation_lesson les ON fa.lesson_id = les.id
+                    LEFT JOIN formulation_unit fu ON les.unit_id = fu.id
+                    LEFT JOIN formulation_levelcourse fl ON fu.level_id = fl.id
+                    WHERE ap.id_user = %s
+                      AND ap.created_at >= %s
+                ) AS datos_estudiante
+                ORDER BY unidad ASC, created_at ASC;
             """
 
             cur.execute(query, (id_user, fecha))
