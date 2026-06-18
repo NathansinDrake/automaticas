@@ -141,7 +141,7 @@ class HistoricoMasivo(BaseWindow):
                     WHERE ap.id_user = %s
                       AND ap.created_at >= %s
                 ) AS datos_estudiante
-                ORDER BY unidad ASC, created_at DESC;
+                ORDER BY unidad ASC, created_at ASC;
             """
 
             query_buscar_id = """
