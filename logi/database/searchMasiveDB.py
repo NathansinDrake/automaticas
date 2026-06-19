@@ -1,3 +1,4 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import csv
 import threading
@@ -6,19 +7,18 @@ from tkinter import filedialog
 import customtkinter as ctk
 from base_window import BaseWindow
 from db import Database
-from config import COLOR_CYAN, COLOR_CYAN_HOVER, COLOR_CONSOLE_CYAN
+from ui.themes import THEME_CYAN
 
 
 class RastreoMasivoDB(BaseWindow):
     APP_TITLE: str = "Rastreo Masivo en BD"
     WIDTH: int = 820
     HEIGHT: int = 720
-    COLOR_BARRA: str = COLOR_CYAN
-    COLOR_CONSOLE: str = COLOR_CONSOLE_CYAN
+    THEME = THEME_CYAN
     CONSOLE_HEIGHT: int = 240
 
     def build_ui(self):
-        self.build_header("🔍 RASTREO MASIVO BD", COLOR_CYAN)
+        self.build_header("🔍 RASTREO MASIVO BD")
 
         frame = self.build_input_frame()
 
@@ -36,13 +36,11 @@ class RastreoMasivoDB(BaseWindow):
         self.lbl_archivo = ctk.CTkLabel(frame, text="", text_color="#94A3B8")
         self.lbl_archivo.pack(pady=(0, 10))
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress()
+        self.build_console(alto=self.CONSOLE_HEIGHT)
 
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR RASTREO",
-            color_ejecutar=COLOR_CYAN,
-            hover_ejecutar=COLOR_CYAN_HOVER,
             cmd_ejecutar=self.iniciar_rastreo,
             cmd_cancelar=self.on_escape,
         )

@@ -1,23 +1,24 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import pandas as pd
 import customtkinter as ctk
-from utilidades import (
+from shared import (
     seleccionar_una_carpeta, leer_csv_seguro,
     extraer_nivel_columna, PATHS
 )
 from base_window import BaseWindow
+from ui.themes import THEME_CYAN
 
 
 class BuscadorMasivoGUI(BaseWindow):
     APP_TITLE = "Buscador Masivo"
     WIDTH = 700
     HEIGHT = 580
-    COLOR_BARRA = "#07537E"
-    COLOR_CONSOLE = "#22D3EE"
+    THEME = THEME_CYAN
 
     def build_ui(self):
-        self.build_header("🔍 BUSCADOR MASIVO", "#07537E")
+        self.build_header("🔍 BUSCADOR MASIVO")
 
         ctk.CTkLabel(
             self, text="IDs o nombres a buscar (separados por coma):",
@@ -32,13 +33,11 @@ class BuscadorMasivoGUI(BaseWindow):
         self.entry_terminos.pack(pady=10)
         self.bind_enter(self.entry_terminos, self.iniciar_busqueda)
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, 200)
+        self.build_progress()
+        self.build_console(alto=200)
 
         self.build_action_buttons(
             texto_ejecutar="🔍 BUSCAR Y GENERAR REPORTE",
-            color_ejecutar="#07537E",
-            hover_ejecutar="#1481BB",
             cmd_ejecutar=self.iniciar_busqueda,
             cmd_cancelar=self.on_escape,
         )

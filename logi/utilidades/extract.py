@@ -1,12 +1,14 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import pandas as pd
 from tkinter import messagebox
-from utilidades import (
+from shared import (
     leer_csv_seguro, seleccionar_multiples_carpetas,
     normalizar_columnas, COLUMNAS_EXCLUIDAS, PATHS
 )
 from base_window import BaseWindow
+from ui.themes import THEME_CYAN
 
 try:
     from mailer import enviar_reporte
@@ -18,17 +20,14 @@ class ReporteSoporteApp(BaseWindow):
     APP_TITLE = "Reporte Automático - Soporte Abblo"
     WIDTH = 550
     HEIGHT = 500
-    COLOR_BARRA = "#07537E"
-    COLOR_CONSOLE = "#22D3EE"
+    THEME = THEME_CYAN
 
     def build_ui(self):
-        self.build_header("📊 GENERADOR DE REPORTES", "#07537E")
+        self.build_header("📊 GENERADOR DE REPORTES")
         self.build_progress()
         self.build_console()
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR PROCESO",
-            color_ejecutar="#07537E",
-            hover_ejecutar="#1481BB",
             cmd_ejecutar=self.iniciar_hilo,
             cmd_cancelar=self.on_escape,
         )

@@ -1,14 +1,13 @@
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import customtkinter as ctk
 from tkinter import messagebox
 from base_api_gui import BaseApiGUI
+from ui.themes import THEME_FUSHSIA
 
 
 class ChangeGroup(BaseApiGUI):
     APP_TITLE = "Cambio de Grupo"
-    COLOR_ACCENT = "#B90F83"
-    COLOR_HOVER = "#8E0061"
-    COLOR_BARRA = "#B90F83"
-    COLOR_CONSOLE = "#D946EF"
+    THEME = THEME_FUSHSIA
     DELAY = 0.5
     API_TOKEN_VAR = "API_TOKEN_ABBLO"
     API_ENDPOINT_VAR = "URL_ENDPOINT_CHANGE_GROUP"

@@ -1,17 +1,18 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
 from api_client import ApiClient
 from base_window import BaseWindow
+from ui.themes import THEME_CYAN
 
 
 class BulkCreationGUI(BaseWindow):
     APP_TITLE = "Carga Masiva Académica"
     WIDTH = 600
     HEIGHT = 550
-    COLOR_BARRA = "#07537E"
-    COLOR_CONSOLE = "#22D3EE"
+    THEME = THEME_CYAN
 
     def __init__(self):
         self.api = ApiClient("API_TOKEN_ABBLO", "URL_BULK_CREATION")
@@ -19,7 +20,7 @@ class BulkCreationGUI(BaseWindow):
         super().__init__()
 
     def build_ui(self):
-        self.build_header("CARGA MASIVA (BODY CSV)", "#07537E")
+        self.build_header("CARGA MASIVA (BODY CSV)")
 
         ctk.CTkLabel(
             self, text="Token detectado en .env",
@@ -42,8 +43,6 @@ class BulkCreationGUI(BaseWindow):
         self.build_console()
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR CARGA",
-            color_ejecutar="#07537E",
-            hover_ejecutar="#1481BB",
             cmd_ejecutar=self.confirmar_y_enviar,
             cmd_cancelar=self.on_escape,
         )

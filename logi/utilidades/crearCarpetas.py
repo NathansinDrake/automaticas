@@ -1,18 +1,21 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import customtkinter as ctk
 from tkinter import messagebox
 from datetime import datetime
-from utilidades import PATHS
+from shared import PATHS
 from base_window import BaseWindow
+from ui.themes import THEME_FUSHSIA
 
 
 class CrearCarpetasGUI(BaseWindow):
     APP_TITLE = "Crear Carpeta de Trabajo"
     WIDTH = 500
     HEIGHT = 400
+    THEME = THEME_FUSHSIA
 
     def build_ui(self):
-        self.build_header("📁 CREAR CARPETA DE TRABAJO", "#B90F83")
+        self.build_header("📁 CREAR CARPETA DE TRABAJO")
 
         self.frame_info = ctk.CTkFrame(
             self, fg_color="#1E293B", corner_radius=15,
@@ -27,7 +30,7 @@ class CrearCarpetasGUI(BaseWindow):
         )
         self.preview_label.pack(pady=20, padx=20)
 
-        self.build_console("#D946EF", 100)
+        self.build_console(alto=100)
 
         self.btn_crear = ctk.CTkButton(
             self, text="📁 CREAR CARPETA",

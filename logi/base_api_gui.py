@@ -11,10 +11,6 @@ class BaseApiGUI(BaseWindow):
     APP_TITLE = "API Tool"
     WIDTH = 550
     HEIGHT = 720
-    COLOR_ACCENT = "#3B82F6"
-    COLOR_HOVER = "#2563EB"
-    COLOR_BARRA = "#3B82F6"
-    COLOR_CONSOLE = "#3B82F6"
     NIVELES_MAP = {}
     DELAY = 0.5
     API_TOKEN_VAR = ""
@@ -27,15 +23,13 @@ class BaseApiGUI(BaseWindow):
         super().__init__()
 
     def build_ui(self):
-        self.build_header(self.APP_TITLE.upper(), self.COLOR_ACCENT)
+        self.build_header(self.APP_TITLE.upper())
         self.frame_inputs = self.build_input_frame()
         self.build_api_fields()
         self.build_progress()
         self.build_console()
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR",
-            color_ejecutar=self.COLOR_ACCENT,
-            hover_ejecutar=self.COLOR_HOVER,
             cmd_ejecutar=self.confirmar_y_ejecutar,
             cmd_cancelar=self.on_escape,
         )
@@ -53,7 +47,7 @@ class BaseApiGUI(BaseWindow):
         self.nivel_menu = ctk.CTkOptionMenu(
             self.frame_inputs, variable=self.nivel_var,
             values=list(levels.keys()),
-            fg_color=self.COLOR_ACCENT, button_color=self.COLOR_HOVER,
+            fg_color=self.THEME["accent"], button_color=self.THEME["hover"],
             font=ctk.CTkFont(family="Bahnschrift", size=13),
             height=36
         )

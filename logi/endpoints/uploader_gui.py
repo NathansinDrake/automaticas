@@ -1,17 +1,16 @@
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import customtkinter as ctk
 from tkinter import messagebox
 from datetime import datetime
 from base_api_gui import BaseApiGUI
+from ui.themes import THEME_FUSHSIA
 
 
 class UploaderGUI(BaseApiGUI):
     APP_TITLE = "Asignador de Actividades"
     WIDTH = 700
     HEIGHT = 740
-    COLOR_ACCENT = "#B90F83"
-    COLOR_HOVER = "#8E0061"
-    COLOR_BARRA = "#B90F83"
-    COLOR_CONSOLE = "#D946EF"
+    THEME = THEME_FUSHSIA
     CONSOLE_HEIGHT = 130
     DELAY = 0.6
     API_TOKEN_VAR = "API_TOKEN_PABBLO"

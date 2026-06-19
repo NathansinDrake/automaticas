@@ -1,3 +1,4 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import requests
@@ -5,6 +6,7 @@ import psycopg2
 import customtkinter as ctk
 from dotenv import load_dotenv
 from base_window import BaseWindow
+from ui.themes import THEME_GREEN
 
 load_dotenv()
 
@@ -13,15 +15,14 @@ class ConsultaDocente(BaseWindow):
     APP_TITLE = "Consulta Docente"
     WIDTH = 680
     HEIGHT = 620
-    COLOR_BARRA = "#22C55E"
-    COLOR_CONSOLE = "#22C55E"
     CONSOLE_HEIGHT = 180
+    THEME = THEME_GREEN
 
     URL_ACADEMICO = "http://190.60.75.134/searches/abblo_academico_financiero.json"
     URL_DOCENTES = "http://190.60.75.134/searches/ingles_docente_grupo.json"
 
     def build_ui(self):
-        self.build_header("👨‍🏫 CONSULTAR DOCENTE", "#22C55E")
+        self.build_header("👨‍🏫 CONSULTAR DOCENTE")
 
         frame = self.build_input_frame()
 
@@ -48,13 +49,11 @@ class ConsultaDocente(BaseWindow):
         self.entry_periodo.pack(pady=4)
         self.bind_enter(self.entry_periodo, self.consultar)
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress()
+        self.build_console(alto=self.CONSOLE_HEIGHT)
 
         self.build_action_buttons(
             texto_ejecutar="🔍 CONSULTAR DOCENTE",
-            color_ejecutar="#22C55E",
-            hover_ejecutar="#16A34A",
             cmd_ejecutar=self.consultar,
             cmd_cancelar=self.on_escape,
         )

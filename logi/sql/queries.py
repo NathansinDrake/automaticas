@@ -1,7 +1,4 @@
-"""All SQL queries in one place, each wrapped in a function."""
-
 from typing import Optional
-
 
 def get_id_user() -> str:
     return "SELECT id_user FROM profile WHERE identification_number = %s;"

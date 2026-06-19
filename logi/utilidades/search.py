@@ -1,19 +1,20 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import customtkinter as ctk
-from utilidades import seleccionar_una_carpeta, leer_csv_seguro
+from shared import seleccionar_una_carpeta, leer_csv_seguro
 from base_window import BaseWindow
+from ui.themes import THEME_FUSHSIA
 
 
 class BuscadorEstudiantes(BaseWindow):
     APP_TITLE = "Buscador Visual de Estudiantes"
     WIDTH = 820
     HEIGHT = 550
-    COLOR_BARRA = "#B90F83"
-    COLOR_CONSOLE = "#D946EF"
+    THEME = THEME_FUSHSIA
 
     def build_ui(self):
-        self.build_header("👤 BUSCADOR DE ESTUDIANTES", "#B90F83")
+        self.build_header("👤 BUSCADOR DE ESTUDIANTES")
 
         self.entry_termino = ctk.CTkEntry(
             self, placeholder_text="Ingresa Nombre o ID",
@@ -22,13 +23,11 @@ class BuscadorEstudiantes(BaseWindow):
         self.entry_termino.pack(pady=10)
         self.bind_enter(self.entry_termino, self.iniciar_busqueda)
 
-        self.build_progress(self.COLOR_BARRA)
+        self.build_progress()
         self.build_console()
 
         self.build_action_buttons(
             texto_ejecutar="🔍 BUSCAR",
-            color_ejecutar="#B90F83",
-            hover_ejecutar="#8E0061",
             cmd_ejecutar=self.iniciar_busqueda,
             cmd_cancelar=self.on_escape,
         )

@@ -1,3 +1,4 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import csv
@@ -6,7 +7,8 @@ from datetime import datetime
 from tkinter import filedialog
 from base_window import BaseWindow
 from db import Database
-from config import COLOR_CYAN, COLOR_CYAN_HOVER, COLOR_CONSOLE_CYAN, DIR_HISTORICO_MASIVO
+from config import DIR_HISTORICO_MASIVO
+from ui.themes import THEME_CYAN
 from sql.queries import get_id_user, get_historico
 
 
@@ -14,12 +16,11 @@ class HistoricoMasivo(BaseWindow):
     APP_TITLE: str = "Hist\u00f3rico Masivo"
     WIDTH: int = 820
     HEIGHT: int = 720
-    COLOR_BARRA: str = COLOR_CYAN
-    COLOR_CONSOLE: str = COLOR_CONSOLE_CYAN
+    THEME = THEME_CYAN
     CONSOLE_HEIGHT: int = 220
 
     def build_ui(self):
-        self.build_header("📋 HIST\u00d3RICO MASIVO", COLOR_CYAN)
+        self.build_header("📋 HIST\u00d3RICO MASIVO")
 
         frame = self.build_input_frame()
 
@@ -37,13 +38,11 @@ class HistoricoMasivo(BaseWindow):
         self.lbl_info_txt = ctk.CTkLabel(frame, text="", text_color="#94A3B8")
         self.lbl_info_txt.pack(pady=(0, 10))
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress()
+        self.build_console(alto=self.CONSOLE_HEIGHT)
 
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR HIST\u00d3RICO MASIVO",
-            color_ejecutar=COLOR_CYAN,
-            hover_ejecutar=COLOR_CYAN_HOVER,
             cmd_ejecutar=self.iniciar_consulta,
             cmd_cancelar=self.on_escape,
         )

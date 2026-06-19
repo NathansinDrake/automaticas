@@ -1,15 +1,18 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import requests
 import customtkinter as ctk
 from api_client import ApiClient
 from base_window import BaseWindow
+from ui.themes import THEME_CYAN
 
 
 class LoginAdminGUI(BaseWindow):
     APP_TITLE = "Autenticación - Administrador"
     WIDTH = 500
     HEIGHT = 520
+    THEME = THEME_CYAN
 
     def __init__(self):
         self.api = ApiClient(None, "URL_AUTH_ADMIN")
@@ -63,7 +66,7 @@ class LoginAdminGUI(BaseWindow):
         )
         self.btn_login.pack(fill="x", padx=40, pady=(0, 20))
 
-        self.build_console("#22D3EE", 130)
+        self.build_console(alto=130)
         self.bind_enter(self.txt_password, self.iniciar_peticion_login)
 
     def iniciar_peticion_login(self):

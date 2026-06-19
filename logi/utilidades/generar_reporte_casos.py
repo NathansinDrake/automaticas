@@ -1,3 +1,4 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import csv
 import threading
@@ -5,18 +6,18 @@ import customtkinter as ctk
 from tkinter import filedialog
 from datetime import datetime
 from base_window import BaseWindow
+from ui.themes import THEME_FUSHSIA
 
 
 class GenerarReporteCasos(BaseWindow):
     APP_TITLE = "Generar Reporte de Casos"
     WIDTH = 650
     HEIGHT = 680
-    COLOR_BARRA = "#B90F83"
-    COLOR_CONSOLE = "#D946EF"
+    THEME = THEME_FUSHSIA
     CONSOLE_HEIGHT = 200
 
     def build_ui(self):
-        self.build_header("📋 GENERAR REPORTE DE CASOS", "#B90F83")
+        self.build_header("📋 GENERAR REPORTE DE CASOS")
 
         frame = self.build_input_frame()
 
@@ -51,13 +52,11 @@ class GenerarReporteCasos(BaseWindow):
         )
         self.chk_solo_activo.pack(pady=5)
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress()
+        self.build_console(alto=self.CONSOLE_HEIGHT)
 
         self.build_action_buttons(
             texto_ejecutar="🚀 GENERAR REPORTE",
-            color_ejecutar="#B90F83",
-            hover_ejecutar="#8E0061",
             cmd_ejecutar=self.generar,
             cmd_cancelar=self.on_escape,
         )

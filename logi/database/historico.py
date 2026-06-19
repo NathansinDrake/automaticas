@@ -1,3 +1,4 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import csv
@@ -5,10 +6,8 @@ import customtkinter as ctk
 from datetime import datetime
 from base_window import BaseWindow
 from db import Database
-from config import (
-    COLOR_FUSHSIA, COLOR_FUSHSIA_HOVER, COLOR_CONSOLE_FUSHSIA,
-    DIR_HISTORICO,
-)
+from config import DIR_HISTORICO
+from ui.themes import THEME_FUSHSIA
 from sql.queries import get_id_user, get_historico
 
 
@@ -16,8 +15,7 @@ class HistoricoEstudiante(BaseWindow):
     APP_TITLE: str = "Hist\u00f3rico del Estudiante"
     WIDTH: int = 820
     HEIGHT: int = 720
-    COLOR_BARRA: str = COLOR_FUSHSIA
-    COLOR_CONSOLE: str = COLOR_CONSOLE_FUSHSIA
+    THEME = THEME_FUSHSIA
     CONSOLE_HEIGHT: int = 260
 
     def build_ui(self):
@@ -36,13 +34,11 @@ class HistoricoEstudiante(BaseWindow):
         self.entry_fecha.pack(pady=5)
         self.bind_enter(self.entry_fecha, self.ejecutar_consulta)
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress()
+        self.build_console(alto=self.CONSOLE_HEIGHT)
 
         self.build_action_buttons(
             texto_ejecutar="🔍 CONSULTAR HIST\u00d3RICO",
-            color_ejecutar=COLOR_FUSHSIA,
-            hover_ejecutar=COLOR_FUSHSIA_HOVER,
             cmd_ejecutar=self.ejecutar_consulta,
             cmd_cancelar=self.on_escape,
         )

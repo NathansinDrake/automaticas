@@ -1,14 +1,11 @@
 import customtkinter as ctk
-
+from ui.themes import THEME_DEFAULT
 
 class BaseWindow(ctk.CTk):
     APP_TITLE = "App"
     WIDTH = 600
     HEIGHT = 500
-    COLOR_ACCENT = "#3B82F6"
-    COLOR_HOVER = "#2563EB"
-    COLOR_BARRA = "#3B82F6"
-    COLOR_CONSOLE = "#10B981"
+    THEME = THEME_DEFAULT
     CONSOLE_HEIGHT = 180
 
     def __init__(self):
@@ -25,8 +22,6 @@ class BaseWindow(ctk.CTk):
         self._cancelar = True
         self.destroy()
 
-    # ── Window geometry ────────────────────────────────────────
-
     def centrar_ventana(self, ancho, alto):
         self.update_idletasks()
         pantalla_ancho = self.winfo_screenwidth()
@@ -35,12 +30,11 @@ class BaseWindow(ctk.CTk):
         y = (pantalla_alto // 2) - (alto // 2)
         self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
-    # ── UI builders (override build_ui en subclases) ────────────
-
     def build_ui(self):
         pass
 
-    def build_header(self, text, color="#F8FAFC", size=20):
+    def build_header(self, text, color=None, size=20):
+        color = color or self.THEME["accent"]
         self.header = ctk.CTkLabel(
             self, text=text,
             font=ctk.CTkFont(family="Segoe UI", size=size, weight="bold"),
@@ -49,7 +43,7 @@ class BaseWindow(ctk.CTk):
         self.header.pack(pady=(20, 15))
 
     def build_progress(self, color=None):
-        color = color or self.COLOR_BARRA
+        color = color or self.THEME["accent"]
         self.progress_label = ctk.CTkLabel(
             self, text="",
             font=ctk.CTkFont(family="Consolas", size=11),
@@ -64,7 +58,7 @@ class BaseWindow(ctk.CTk):
         self.progress_bar.pack(padx=40, pady=(2, 8))
 
     def build_console(self, color=None, alto=None):
-        color = color or self.COLOR_CONSOLE
+        color = color or self.THEME["console"]
         alto = alto or self.CONSOLE_HEIGHT
 
         ctk.CTkLabel(
@@ -80,8 +74,10 @@ class BaseWindow(ctk.CTk):
         )
         self.consola.pack(padx=40, pady=(5, 10), fill="x")
 
-    def build_action_buttons(self, texto_ejecutar, color_ejecutar, hover_ejecutar,
-                              cmd_ejecutar, cmd_cancelar):
+    def build_action_buttons(self, texto_ejecutar, cmd_ejecutar, cmd_cancelar,
+                              color_ejecutar=None, hover_ejecutar=None):
+        color_ejecutar = color_ejecutar or self.THEME["accent"]
+        hover_ejecutar = hover_ejecutar or self.THEME["hover"]
         frame = ctk.CTkFrame(self, fg_color="transparent")
         frame.pack(pady=(0, 10))
 
@@ -109,8 +105,6 @@ class BaseWindow(ctk.CTk):
         frame.pack(padx=40, pady=10, fill="both", expand=True)
         return frame
 
-    # ── Thread-safe helpers ─────────────────────────────────────
-
     def log(self, msg):
         self.after(0, self._log_ui, msg)
 
@@ -133,15 +127,18 @@ class BaseWindow(ctk.CTk):
     def reset_buttons(self, texto_reset=None):
         self.after(0, lambda: self._reset_buttons_ui(texto_reset))
 
-    def _reset_buttons_ui(self, texto_reset):
+    def _reset_buttons_ui(self, texto_reset=None):
         if hasattr(self, 'btn_ejecutar'):
-            self.btn_ejecutar.configure(state="normal", text=texto_reset or "▶ INICIAR")
+            if texto_reset:
+                self.btn_ejecutar.configure(state="normal", text=texto_reset)
+            else:
+                self.btn_ejecutar.configure(state="normal")
         if hasattr(self, 'btn_cancelar'):
             self.btn_cancelar.configure(state="disabled")
 
     def disable_controls(self, disabled=True):
         if hasattr(self, 'btn_ejecutar'):
-            self.btn_ejecutar.configure(state="disabled")
+            self.btn_ejecutar.configure(state="disabled" if disabled else "normal")
         if hasattr(self, 'btn_cancelar'):
             self.btn_cancelar.configure(state="normal" if disabled else "disabled")
 
@@ -151,8 +148,6 @@ class BaseWindow(ctk.CTk):
 
     def focus_first(self, widget):
         self.after(100, lambda: widget.focus_set())
-
-    # ── Keyboard shortcuts ──────────────────────────────────────
 
     def on_escape(self):
         self._cancelar = True

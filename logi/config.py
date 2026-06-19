@@ -19,24 +19,6 @@ URL_ACADEMICO: str = "http://190.60.75.134/searches/abblo_academico_financiero.j
 URL_DOCENTES: str = "http://190.60.75.134/searches/ingles_docente_grupo.json"
 
 
-# ─── Paletas de color ───────────────────────────────────────────
-COLOR_FUSHSIA = "#B90F83"
-COLOR_FUSHSIA_HOVER = "#8E0061"
-COLOR_CONSOLE_FUSHSIA = "#D946EF"
-
-COLOR_CYAN = "#07537E"
-COLOR_CYAN_HOVER = "#1481BB"
-COLOR_CONSOLE_CYAN = "#22D3EE"
-
-COLOR_VIOLETA = "#680148"
-COLOR_VIOLETA_HOVER = "#7B0E59"
-COLOR_CONSOLE_VIOLETA = "#D946EF"
-
-COLOR_AZUL = "#0C4A6E"
-COLOR_AZUL_HOVER = "#075985"
-COLOR_CONSOLE_AZUL = "#22D3EE"
-
-
 # ─── Document paths ─────────────────────────────────────────────
 DIR_DOCS: str = os.path.join(os.path.expanduser("~"), "Documents", "Documentacion")
 DIR_GRUPOS_FIN: str = os.path.join(DIR_DOCS, "Grupos Fin")

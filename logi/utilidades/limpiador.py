@@ -1,19 +1,20 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import customtkinter as ctk
 from tkinter import messagebox
-from utilidades import (
+from shared import (
     leer_csv_seguro, seleccionar_una_carpeta, COLUMNAS_EXCLUIDAS
 )
 from base_window import BaseWindow
+from ui.themes import THEME_CYAN
 
 
 class LimpiadorGUI(BaseWindow):
     APP_TITLE = "Limpiador de Columnas"
     WIDTH = 550
     HEIGHT = 480
-    COLOR_BARRA = "#07537E"
-    COLOR_CONSOLE = "#22D3EE"
+    THEME = THEME_CYAN
 
     def build_ui(self):
         self.build_header("🧹 LIMPIADOR DE COLUMNAS")
@@ -29,13 +30,11 @@ class LimpiadorGUI(BaseWindow):
             font=ctk.CTkFont(size=12), text_color="#94A3B8"
         ).pack(pady=(5, 10))
 
-        self.build_progress(self.COLOR_BARRA)
-        self.build_console(self.COLOR_CONSOLE, 140)
+        self.build_progress()
+        self.build_console(alto=140)
 
         self.build_action_buttons(
             texto_ejecutar="🧹 INICIAR LIMPIEZA",
-            color_ejecutar="#07537E",
-            hover_ejecutar="#1481BB",
             cmd_ejecutar=self.iniciar_limpieza,
             cmd_cancelar=self.on_escape,
         )

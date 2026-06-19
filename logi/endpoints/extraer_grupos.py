@@ -1,49 +1,44 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import csv
 import threading
-import customtkinter as ctk
 from base_window import BaseWindow
 from api_client import get_json
-from config import (
-    URL_ACADEMICO, URL_DOCENTES,
-    COLOR_VIOLETA, COLOR_VIOLETA_HOVER, COLOR_CONSOLE_VIOLETA,
-    DIR_GRUPOS_FIN,
-)
+from config import URL_ACADEMICO, URL_DOCENTES, DIR_GRUPOS_FIN
+from ui.themes import THEME_VIOLETA
+from ui.widgets import make_label, make_entry, make_button
 
 
 class ExtraerGrupos(BaseWindow):
     APP_TITLE: str = "Extraer Grupos por Fecha Fin"
     WIDTH: int = 720
     HEIGHT: int = 600
-    COLOR_CONSOLE: str = COLOR_CONSOLE_VIOLETA
     CONSOLE_HEIGHT: int = 240
 
     def build_ui(self):
-        self.build_header("📋 EXTRAER GRUPOS POR FECHA", COLOR_VIOLETA)
+        self.build_header("📋 EXTRAER GRUPOS POR FECHA", THEME_VIOLETA["accent"])
 
         frame = self.build_input_frame()
 
-        ctk.CTkLabel(frame, text="Periodo:", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(14, 4))
-        self.entry_periodo = ctk.CTkEntry(frame, width=220, height=38, font=ctk.CTkFont(family="Consolas", size=14))
-        self.entry_periodo.insert(0, "20261")
+        make_label(frame, "Periodo:").pack(pady=(14, 4))
+        self.entry_periodo = make_entry(frame, default="20261", width=220)
         self.entry_periodo.pack(pady=4)
 
-        ctk.CTkLabel(frame, text="C\u00e9dula del Estudiante (opcional):", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 4))
-        self.entry_cedula = ctk.CTkEntry(frame, placeholder_text="Ej: 1140910831 \u2014 dejar vac\u00edo para bulk", width=280, height=38, font=ctk.CTkFont(family="Consolas", size=14))
+        make_label(frame, "C\u00e9dula del Estudiante (opcional):").pack(pady=(10, 4))
+        self.entry_cedula = make_entry(frame, placeholder="Ej: 1140910831 \u2014 dejar vac\u00edo para bulk")
         self.entry_cedula.pack(pady=4)
         self.bind_enter(self.entry_cedula, self.ejecutar)
 
-        ctk.CTkLabel(frame, text="Fecha fin (AAAA-MM-DD) \u2014 solo para bulk:", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 4))
-        self.entry_fecha = ctk.CTkEntry(frame, width=220, height=38, font=ctk.CTkFont(family="Consolas", size=14))
-        self.entry_fecha.insert(0, "2026-06-15")
+        make_label(frame, "Fecha fin (AAAA-MM-DD) \u2014 solo para bulk:").pack(pady=(10, 4))
+        self.entry_fecha = make_entry(frame, default="2026-06-15", width=220)
         self.entry_fecha.pack(pady=4)
         self.bind_enter(self.entry_fecha, self.ejecutar)
 
-        self.btn_ejecutar = ctk.CTkButton(self, text="🔍 EJECUTAR", fg_color=COLOR_VIOLETA, hover_color=COLOR_VIOLETA_HOVER, height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"), command=self.ejecutar)
+        self.btn_ejecutar = make_button(self, "🔍 EJECUTAR", THEME_VIOLETA["accent"], THEME_VIOLETA["hover"], self.ejecutar)
         self.btn_ejecutar.pack(pady=(12, 0))
 
-        self.build_progress(COLOR_VIOLETA)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress(THEME_VIOLETA["accent"])
+        self.build_console(THEME_VIOLETA["console"], self.CONSOLE_HEIGHT)
         self.focus_first(self.entry_periodo)
 
     def ejecutar(self):
@@ -62,17 +57,6 @@ class ExtraerGrupos(BaseWindow):
         self.clear_console()
         self._cancelar = False
         threading.Thread(target=self.proceso, args=(periodo, cedula, fecha), daemon=True).start()
-
-    def disable_controls(self, disabled: bool = True):
-        if hasattr(self, 'btn_ejecutar'):
-            self.btn_ejecutar.configure(state="disabled" if disabled else "normal")
-
-    def reset_buttons(self, texto_reset: str | None = None):
-        self.after(0, lambda: self._reset_buttons_ui(texto_reset))
-
-    def _reset_buttons_ui(self, texto_reset: str | None = None):
-        if hasattr(self, 'btn_ejecutar'):
-            self.btn_ejecutar.configure(state="normal")
 
     def proceso(self, periodo: str, cedula: str, fecha: str):
         if cedula:

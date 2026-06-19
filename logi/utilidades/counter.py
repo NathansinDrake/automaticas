@@ -1,26 +1,25 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import os
 import threading
 import pandas as pd
 from datetime import datetime
-from utilidades import seleccionar_una_carpeta, leer_csv_seguro
+from shared import seleccionar_una_carpeta, leer_csv_seguro
 from base_window import BaseWindow
+from ui.themes import THEME_FUSHSIA
 
 
 class ContadorEstudiantes(BaseWindow):
     APP_TITLE = "Contador de Estudiantes"
     WIDTH = 650
     HEIGHT = 550
-    COLOR_BARRA = "#B90F83"
-    COLOR_CONSOLE = "#D946EF"
+    THEME = THEME_FUSHSIA
 
     def build_ui(self):
-        self.build_header("📈 CONTEO Y EXPORTACIÓN", "#B90F83")
-        self.build_progress(self.COLOR_BARRA)
+        self.build_header("📈 CONTEO Y EXPORTACIÓN")
+        self.build_progress()
         self.build_console()
         self.build_action_buttons(
             texto_ejecutar="📊 INICIAR Y GUARDAR",
-            color_ejecutar="#B90F83",
-            hover_ejecutar="#8E0061",
             cmd_ejecutar=self.iniciar_conteo,
             cmd_cancelar=self.on_escape,
         )

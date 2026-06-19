@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
 from typing import Optional
-from .config import DIR_LOG
+from config import DIR_LOG
 
 
 class Logger:

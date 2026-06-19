@@ -1,43 +1,41 @@
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import threading
-import customtkinter as ctk
 from tkinter import messagebox
 from base_window import BaseWindow
 from api_client import get_json
 from db import Database
-from config import URL_ACADEMICO, URL_DOCENTES, COLOR_VIOLETA, COLOR_VIOLETA_HOVER, COLOR_CONSOLE_VIOLETA
+from config import URL_ACADEMICO, URL_DOCENTES
 from sql.queries import get_id_user, get_ext_group_id
+from ui.themes import THEME_VIOLETA
+from ui.widgets import make_label, make_entry, make_button
 
 
 class BuscadorDB(BaseWindow):
     APP_TITLE: str = "Buscar Estudiante - BD + API"
     WIDTH: int = 750
     HEIGHT: int = 620
-    COLOR_ACCENT: str = COLOR_VIOLETA
-    COLOR_HOVER: str = COLOR_VIOLETA_HOVER
-    COLOR_CONSOLE: str = COLOR_CONSOLE_VIOLETA
     CONSOLE_HEIGHT: int = 200
 
     def build_ui(self):
-        self.build_header("🔍 BUSCAR ESTUDIANTE", COLOR_VIOLETA)
+        self.build_header("🔍 BUSCAR ESTUDIANTE", THEME_VIOLETA["accent"])
 
         frame = self.build_input_frame()
 
-        ctk.CTkLabel(frame, text="C\u00e9dula del Estudiante:", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(18, 5))
-        self.entry_cedula = ctk.CTkEntry(frame, placeholder_text="Ej: 1031653025", width=280, height=38, font=ctk.CTkFont(family="Consolas", size=14))
+        make_label(frame, "C\u00e9dula del Estudiante:").pack(pady=(18, 5))
+        self.entry_cedula = make_entry(frame, placeholder="Ej: 1031653025")
         self.entry_cedula.pack(pady=4)
         self.bind_enter(self.entry_cedula, self.ejecutar_consulta)
 
-        ctk.CTkLabel(frame, text="Periodo:", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack()
-        self.entry_periodo = ctk.CTkEntry(frame, width=200, height=38, font=ctk.CTkFont(family="Consolas", size=14))
-        self.entry_periodo.insert(0, "20261")
+        make_label(frame, "Periodo:").pack()
+        self.entry_periodo = make_entry(frame, default="20261", width=200)
         self.entry_periodo.pack(pady=4)
         self.bind_enter(self.entry_periodo, self.ejecutar_consulta)
 
-        self.btn_ejecutar = ctk.CTkButton(self, text="🔍 EJECUTAR CONSULTA", fg_color=self.COLOR_ACCENT, hover_color=self.COLOR_HOVER, height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"), command=self.ejecutar_consulta)
+        self.btn_ejecutar = make_button(self, "🔍 EJECUTAR CONSULTA", THEME_VIOLETA["accent"], THEME_VIOLETA["hover"], self.ejecutar_consulta)
         self.btn_ejecutar.pack(pady=(10, 0))
 
-        self.build_progress(self.COLOR_ACCENT)
-        self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
+        self.build_progress(THEME_VIOLETA["accent"])
+        self.build_console(THEME_VIOLETA["console"], self.CONSOLE_HEIGHT)
         self.focus_first(self.entry_cedula)
 
     def ejecutar_consulta(self):
@@ -55,17 +53,6 @@ class BuscadorDB(BaseWindow):
         self.clear_console()
         self._cancelar = False
         threading.Thread(target=self.proceso, args=(cedula, periodo), daemon=True).start()
-
-    def disable_controls(self, disabled: bool = True):
-        if hasattr(self, 'btn_ejecutar'):
-            self.btn_ejecutar.configure(state="disabled" if disabled else "normal")
-
-    def reset_buttons(self, texto_reset: str | None = None):
-        self.after(0, lambda: self._reset_buttons_ui(texto_reset))
-
-    def _reset_buttons_ui(self, texto_reset: str | None = None):
-        if hasattr(self, 'btn_ejecutar'):
-            self.btn_ejecutar.configure(state="normal")
 
     @staticmethod
     def _parse_ext_group_id(raw: str | None):

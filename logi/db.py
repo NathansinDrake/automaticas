@@ -1,6 +1,6 @@
 import psycopg2
 from typing import Optional
-from .config import DB_CONFIG
+from config import DB_CONFIG
 
 
 class Database:
