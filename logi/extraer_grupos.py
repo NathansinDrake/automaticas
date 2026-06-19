@@ -1,73 +1,48 @@
 import os
 import csv
 import threading
-import requests
 import customtkinter as ctk
-from dotenv import load_dotenv
 from base_window import BaseWindow
-
-load_dotenv()
+from api_client import get_json
+from config import (
+    URL_ACADEMICO, URL_DOCENTES,
+    COLOR_VIOLETA, COLOR_VIOLETA_HOVER, COLOR_CONSOLE_VIOLETA,
+    DIR_GRUPOS_FIN,
+)
 
 
 class ExtraerGrupos(BaseWindow):
-    APP_TITLE = "Extraer Grupos por Fecha Fin"
-    WIDTH = 720
-    HEIGHT = 600
-    COLOR_CONSOLE = "#D946EF"
-    CONSOLE_HEIGHT = 240
-
-    URL_ACADEMICO = "http://190.60.75.134/searches/abblo_academico_financiero.json"
-    URL_DOCENTES = "http://190.60.75.134/searches/ingles_docente_grupo.json"
+    APP_TITLE: str = "Extraer Grupos por Fecha Fin"
+    WIDTH: int = 720
+    HEIGHT: int = 600
+    COLOR_CONSOLE: str = COLOR_CONSOLE_VIOLETA
+    CONSOLE_HEIGHT: int = 240
 
     def build_ui(self):
-        self.build_header("📋 EXTRAER GRUPOS POR FECHA", "#B90F83")
+        self.build_header("📋 EXTRAER GRUPOS POR FECHA", COLOR_VIOLETA)
 
         frame = self.build_input_frame()
 
-        ctk.CTkLabel(
-            frame, text="Periodo:",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(14, 4))
-        self.entry_periodo = ctk.CTkEntry(
-            frame, width=220, height=38,
-            font=ctk.CTkFont(family="Consolas", size=14)
-        )
+        ctk.CTkLabel(frame, text="Periodo:", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(14, 4))
+        self.entry_periodo = ctk.CTkEntry(frame, width=220, height=38, font=ctk.CTkFont(family="Consolas", size=14))
         self.entry_periodo.insert(0, "20261")
         self.entry_periodo.pack(pady=4)
 
-        ctk.CTkLabel(
-            frame, text="C\u00e9dula del Estudiante (opcional):",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(10, 4))
-        self.entry_cedula = ctk.CTkEntry(
-            frame, placeholder_text="Ej: 1140910831 — dejar vac\u00edo para bulk",
-            width=280, height=38,
-            font=ctk.CTkFont(family="Consolas", size=14)
-        )
+        ctk.CTkLabel(frame, text="C\u00e9dula del Estudiante (opcional):", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 4))
+        self.entry_cedula = ctk.CTkEntry(frame, placeholder_text="Ej: 1140910831 \u2014 dejar vac\u00edo para bulk", width=280, height=38, font=ctk.CTkFont(family="Consolas", size=14))
         self.entry_cedula.pack(pady=4)
         self.bind_enter(self.entry_cedula, self.ejecutar)
 
-        ctk.CTkLabel(
-            frame, text="Fecha fin (AAAA-MM-DD) — solo para bulk:",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(10, 4))
-        self.entry_fecha = ctk.CTkEntry(
-            frame, width=220, height=38,
-            font=ctk.CTkFont(family="Consolas", size=14)
-        )
+        ctk.CTkLabel(frame, text="Fecha fin (AAAA-MM-DD) \u2014 solo para bulk:", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 4))
+        self.entry_fecha = ctk.CTkEntry(frame, width=220, height=38, font=ctk.CTkFont(family="Consolas", size=14))
         self.entry_fecha.insert(0, "2026-06-15")
         self.entry_fecha.pack(pady=4)
         self.bind_enter(self.entry_fecha, self.ejecutar)
 
-        self.btn_ejecutar = ctk.CTkButton(
-            self, text="🔍 EJECUTAR",
-            fg_color="#B90F83", hover_color="#8E0061",
-            height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"),
-            command=self.ejecutar
-        )
+        self.btn_ejecutar = ctk.CTkButton(self, text="🔍 EJECUTAR", fg_color=COLOR_VIOLETA, hover_color=COLOR_VIOLETA_HOVER, height=45, font=ctk.CTkFont(family="Bahnschrift", size=14, weight="bold"), command=self.ejecutar)
         self.btn_ejecutar.pack(pady=(12, 0))
 
-        self.build_progress("#B90F83")
+        self.build_progress(COLOR_VIOLETA)
         self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
         self.focus_first(self.entry_periodo)
 
@@ -79,7 +54,6 @@ class ExtraerGrupos(BaseWindow):
         if not periodo:
             self.log("⚠️ Ingresa el periodo.")
             return
-
         if not cedula and not fecha:
             self.log("⚠️ Ingresa una c\u00e9dula (modo estudiante) o una fecha (modo bulk).")
             return
@@ -87,34 +61,20 @@ class ExtraerGrupos(BaseWindow):
         self.disable_controls(disabled=True)
         self.clear_console()
         self._cancelar = False
-        threading.Thread(
-            target=self.proceso,
-            args=(periodo, cedula, fecha),
-            daemon=True
-        ).start()
+        threading.Thread(target=self.proceso, args=(periodo, cedula, fecha), daemon=True).start()
 
-    def disable_controls(self, disabled=True):
+    def disable_controls(self, disabled: bool = True):
         if hasattr(self, 'btn_ejecutar'):
             self.btn_ejecutar.configure(state="disabled" if disabled else "normal")
 
-    def reset_buttons(self, texto_reset=None):
+    def reset_buttons(self, texto_reset: str | None = None):
         self.after(0, lambda: self._reset_buttons_ui(texto_reset))
 
-    def _reset_buttons_ui(self, texto_reset=None):
+    def _reset_buttons_ui(self, texto_reset: str | None = None):
         if hasattr(self, 'btn_ejecutar'):
             self.btn_ejecutar.configure(state="normal")
 
-    def _get_json(self, url, params, label):
-        try:
-            resp = requests.get(url, params=params, timeout=20)
-            resp.raise_for_status()
-            data = resp.json()
-            return data if isinstance(data, list) else [data]
-        except Exception as e:
-            self.log(f"⚠️ {label}: {e}")
-            return None
-
-    def proceso(self, periodo, cedula, fecha):
+    def proceso(self, periodo: str, cedula: str, fecha: str):
         if cedula:
             self._modo_estudiante(periodo, cedula)
         else:
@@ -122,15 +82,11 @@ class ExtraerGrupos(BaseWindow):
 
     # ─── MODO ESTUDIANTE ──────────────────────────────────────
 
-    def _modo_estudiante(self, periodo, cedula):
+    def _modo_estudiante(self, periodo: str, cedula: str):
         self.log("🌐 Consultando endpoint acad\u00e9mico...")
         self.update_progress(1, 2)
 
-        data_academico = self._get_json(
-            self.URL_ACADEMICO,
-            {"periodos": periodo, "id": cedula},
-            "Error al consultar datos acad\u00e9micos"
-        )
+        data_academico = get_json(URL_ACADEMICO, {"periodos": periodo, "id": cedula})
 
         if not data_academico:
             self.log("❌ No se encontraron datos acad\u00e9micos para esta c\u00e9dula.")
@@ -145,12 +101,7 @@ class ExtraerGrupos(BaseWindow):
         self.log(f"✅ {nombre} \u2014 {materia} \u2014 Grupo {num_grupo} (id_grupo={id_grupo})")
 
         self.log("🌐 Consultando endpoint de docentes...")
-        data_docentes = self._get_json(
-            self.URL_DOCENTES,
-            {"periodos": periodo},
-            "Error al consultar docentes"
-        )
-
+        data_docentes = get_json(URL_DOCENTES, {"periodos": periodo})
         self.update_progress(2, 2)
 
         docente = None
@@ -202,20 +153,14 @@ class ExtraerGrupos(BaseWindow):
 
     # ─── MODO BULK ────────────────────────────────────────────
 
-    def _modo_bulk(self, periodo, fecha):
+    def _modo_bulk(self, periodo: str, fecha: str):
         self.log(f"🌐 Consultando endpoint de docentes (periodo={periodo})...")
         self.update_progress(1, 3)
 
-        try:
-            resp = requests.get(
-                self.URL_DOCENTES,
-                params={"periodos": periodo},
-                timeout=30
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        except Exception as e:
-            self.log(f"❌ Error al consultar endpoint: {e}")
+        data = get_json(URL_DOCENTES, {"periodos": periodo}, timeout=30)
+
+        if data is None:
+            self.log("❌ Error al consultar endpoint de docentes.")
             self.reset_buttons()
             return
 
@@ -226,7 +171,6 @@ class ExtraerGrupos(BaseWindow):
 
         self.log(f"✅ Endpoint respondi\u00f3 con {len(data)} registros totales.")
         self.update_progress(2, 3)
-
         self.log(f"🔍 Filtrando grupos con fec_fin = {fecha}...")
 
         matching = []
@@ -265,18 +209,10 @@ class ExtraerGrupos(BaseWindow):
             self.log(f"     ID grupo: {id_grupo}")
             self.log("")
 
-            rows.append({
-                "id_grupo": id_grupo,
-                "num_grupo": num_grupo,
-                "materia": nom_materia,
-                "docente_nombre": nom_docente,
-                "docente_id": doc_docente,
-                "fecha_fin": fec_fin_clean
-            })
+            rows.append({"id_grupo": id_grupo, "num_grupo": num_grupo, "materia": nom_materia, "docente_nombre": nom_docente, "docente_id": doc_docente, "fecha_fin": fec_fin_clean})
 
-        docs_dir = os.path.join(os.path.expanduser("~"), "Documents", "Documentacion", "Grupos Fin")
-        os.makedirs(docs_dir, exist_ok=True)
-        csv_path = os.path.join(docs_dir, f"grupos_fin_{fecha}.csv")
+        os.makedirs(DIR_GRUPOS_FIN, exist_ok=True)
+        csv_path = os.path.join(DIR_GRUPOS_FIN, f"grupos_fin_{fecha}.csv")
 
         try:
             with open(csv_path, "w", newline="", encoding="utf-8-sig") as f:

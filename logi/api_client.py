@@ -73,3 +73,16 @@ class ApiClient:
         if not self.token:
             return "Token vacio en .env"
         return None
+
+
+# ─── Public endpoint helpers (sin token) ────────────────────────
+
+def get_json(url: str, params: dict | None = None, timeout: int = 20) -> list | None:
+    """GET request → parse JSON → ensure list. Returns None on error."""
+    try:
+        resp = requests.get(url, params=params, timeout=timeout)
+        resp.raise_for_status()
+        data = resp.json()
+        return data if isinstance(data, list) else [data]
+    except Exception:
+        return None

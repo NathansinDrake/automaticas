@@ -2,46 +2,36 @@ import os
 import threading
 import csv
 import customtkinter as ctk
-import psycopg2
 from datetime import datetime
-from dotenv import load_dotenv
 from base_window import BaseWindow
-
-load_dotenv()
+from db import Database
+from config import (
+    COLOR_FUSHSIA, COLOR_FUSHSIA_HOVER, COLOR_CONSOLE_FUSHSIA,
+    DIR_HISTORICO,
+)
+from sql.queries import get_id_user, get_historico
 
 
 class HistoricoEstudiante(BaseWindow):
-    APP_TITLE = "Histórico del Estudiante"
-    WIDTH = 820
-    HEIGHT = 720
-    COLOR_BARRA = "#B90F83"
-    COLOR_CONSOLE = "#D946EF"
-    CONSOLE_HEIGHT = 260
+    APP_TITLE: str = "Hist\u00f3rico del Estudiante"
+    WIDTH: int = 820
+    HEIGHT: int = 720
+    COLOR_BARRA: str = COLOR_FUSHSIA
+    COLOR_CONSOLE: str = COLOR_CONSOLE_FUSHSIA
+    CONSOLE_HEIGHT: int = 260
 
     def build_ui(self):
-        self.build_header("📋 HISTÓRICO ACADÉMICO")
+        self.build_header("📋 HIST\u00d3RICO ACAD\u00c9MICO")
 
         frame = self.build_input_frame()
 
-        ctk.CTkLabel(
-            frame, text="Cédula del Estudiante:",
-            font=ctk.CTkFont(family="Bahnschrift", size=14)
-        ).pack(pady=(15, 5))
-        self.entry_id = ctk.CTkEntry(
-            frame, placeholder_text="Ej: 1723456789",
-            width=250, height=38, font=ctk.CTkFont(family="Consolas", size=14)
-        )
+        ctk.CTkLabel(frame, text="C\u00e9dula del Estudiante:", font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(15, 5))
+        self.entry_id = ctk.CTkEntry(frame, placeholder_text="Ej: 1723456789", width=250, height=38, font=ctk.CTkFont(family="Consolas", size=14))
         self.entry_id.pack(pady=5)
         self.bind_enter(self.entry_id, self.ejecutar_consulta)
 
-        ctk.CTkLabel(
-            frame, text="Desde (AAAA-MM-DD HH:MM:SS):",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(10, 5))
-        self.entry_fecha = ctk.CTkEntry(
-            frame, placeholder_text="Ej: 2026-01-01 01:01:33.000",
-            width=300, height=38, font=ctk.CTkFont(family="Consolas", size=13)
-        )
+        ctk.CTkLabel(frame, text="Desde (AAAA-MM-DD HH:MM:SS):", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 5))
+        self.entry_fecha = ctk.CTkEntry(frame, placeholder_text="Ej: 2026-01-01 01:01:33.000", width=300, height=38, font=ctk.CTkFont(family="Consolas", size=13))
         self.entry_fecha.insert(0, "2026-01-01 01:01:33.000")
         self.entry_fecha.pack(pady=5)
         self.bind_enter(self.entry_fecha, self.ejecutar_consulta)
@@ -50,9 +40,9 @@ class HistoricoEstudiante(BaseWindow):
         self.build_console(self.COLOR_CONSOLE, self.CONSOLE_HEIGHT)
 
         self.build_action_buttons(
-            texto_ejecutar="🔍 CONSULTAR HISTÓRICO",
-            color_ejecutar="#B90F83",
-            hover_ejecutar="#8E0061",
+            texto_ejecutar="🔍 CONSULTAR HIST\u00d3RICO",
+            color_ejecutar=COLOR_FUSHSIA,
+            hover_ejecutar=COLOR_FUSHSIA_HOVER,
             cmd_ejecutar=self.ejecutar_consulta,
             cmd_cancelar=self.on_escape,
         )
@@ -63,17 +53,17 @@ class HistoricoEstudiante(BaseWindow):
     def on_escape(self):
         if hasattr(self, 'btn_cancelar') and self.btn_cancelar.cget('state') == 'normal':
             self._cancelar = True
-            self.log("🛑 Cancelando operación...")
+            self.log("🛑 Cancelando operaci\u00f3n...")
 
     def ejecutar_consulta(self):
         cedula = self.entry_id.get().strip()
         fecha = self.entry_fecha.get().strip()
 
         if not cedula:
-            self.log("⚠️ Ingresa la cédula del estudiante.")
+            self.log("⚠️ Ingresa la c\u00e9dula del estudiante.")
             return
         if not fecha:
-            self.log("⚠️ Ingresa la fecha límite.")
+            self.log("⚠️ Ingresa la fecha l\u00edmite.")
             return
 
         self.disable_controls(disabled=True)
@@ -82,67 +72,26 @@ class HistoricoEstudiante(BaseWindow):
         self.resultados = []
         threading.Thread(target=self.proceso_consulta, args=(cedula, fecha), daemon=True).start()
 
-    def proceso_consulta(self, cedula, fecha):
-        self.log(f"🔍 Buscando cédula {cedula} en BD...")
+    def proceso_consulta(self, cedula: str, fecha: str):
+        self.log(f"🔍 Buscando c\u00e9dula {cedula} en BD...")
         self.update_progress(0, 1)
 
+        db = Database()
         try:
-            conn = psycopg2.connect(
-                host=os.getenv('DB_HOST'),
-                database=os.getenv('DB_NAME'),
-                user=os.getenv('DB_USER'),
-                password=os.getenv('DB_PASS'),
-                port=os.getenv('DB_PORT')
-            )
-            cur = conn.cursor()
+            id_user = db.get_id_user(cedula)
 
-            cur.execute(
-                "SELECT id_user FROM profile WHERE identification_number = %s;",
-                (cedula,)
-            )
-            row_id = cur.fetchone()
-            if not row_id:
-                self.log(f"❌ La cédula {cedula} no existe en profile.")
-                cur.close()
-                conn.close()
+            if not id_user:
+                self.log(f"❌ La c\u00e9dula {cedula} no existe en profile.")
                 self.reset_buttons()
                 return
 
-            id_user = row_id[0]
-            self.log(f"✅ Cédula {cedula} → id_user={id_user}")
+            self.log(f"✅ C\u00e9dula {cedula} \u2192 id_user={id_user}")
 
-            query = """
-                SELECT * FROM (
-                    SELECT
-                        fa.title AS actividad,
-                        ap.percentage AS porcentaje,
-                        ap.attempt AS intentos,
-                        ap.created_at,
-                        ap.updated_at,
-                        fu."name" AS unidad,
-                        fl."name" AS nivel
-                    FROM activity_percentage ap
-                    LEFT JOIN group_activity ga ON ap.id_group_activity = ga.id
-                    LEFT JOIN formulation_activity fa ON ga.id_activity = fa.id
-                    LEFT JOIN formulation_lesson les ON fa.lesson_id = les.id
-                    LEFT JOIN formulation_unit fu ON les.unit_id = fu.id
-                    LEFT JOIN formulation_levelcourse fl ON fu.level_id = fl.id
-                    WHERE ap.id_user = %s
-                      AND ap.created_at >= %s
-                ) AS datos_estudiante
-                ORDER BY unidad ASC, created_at ASC;
-            """
-
-            cur.execute(query, (id_user, fecha))
-            rows = cur.fetchall()
-
-            cur.close()
-            conn.close()
-
+            rows = db.fetchall(get_historico(), (id_user, fecha))
             self.update_progress(1, 1)
 
             if not rows:
-                self.log(f"❌ No se encontraron registros para la cédula {cedula} (id_user={id_user}).")
+                self.log(f"❌ No se encontraron registros para la c\u00e9dula {cedula} (id_user={id_user}).")
                 self.reset_buttons()
                 return
 
@@ -177,28 +126,28 @@ class HistoricoEstudiante(BaseWindow):
 
         except Exception as e:
             self.log(f"❌ ERROR DE BD: {str(e)}")
+        finally:
+            db.close()
 
         self.reset_buttons()
 
-    def _exportar(self, cedula, id_user, rows, headers):
+    def _exportar(self, cedula: str, id_user: str, rows: list, headers: list):
         try:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            dir_salida = os.path.join(
-                os.path.expanduser("~"), "Documents", "Documentacion",
-                "Historico Estudiantes", f"historial_{cedula}"
-            )
+            os.makedirs(DIR_HISTORICO, exist_ok=True)
+            dir_salida = os.path.join(DIR_HISTORICO, f"historial_{cedula}")
             os.makedirs(dir_salida, exist_ok=True)
 
             linea_sep = "-" * 80
-            txt_rows = [linea_sep, f"HISTORICO ACADEMICO - Cedula: {cedula} | id_user: {id_user}", linea_sep, ""]
+            txt_rows = [
+                linea_sep,
+                f"HISTORICO ACADEMICO - Cedula: {cedula} | id_user: {id_user}",
+                linea_sep,
+                "",
+            ]
             txt_rows.append(f"{'ACTIVIDAD':<54} | {'%':<6} | {'INTENTOS':<5} | {'CREADO':<20} | {'ACTUALIZADO':<20} | {'UNIDAD':<25} | {'NIVEL'}")
             txt_rows.append(linea_sep)
             for r in rows:
-                txt_rows.append(
-                    f"{str(r[0] or ''):<54} | {r[1] or 0:<6} | {r[2] or 0:<5} | "
-                    f"{str(r[3] or ''):<20} | {str(r[4] or ''):<20} | "
-                    f"{str(r[5] or ''):<25} | {r[6] or ''}"
-                )
+                txt_rows.append(f"{str(r[0] or ''):<54} | {r[1] or 0:<6} | {r[2] or 0:<5} | {str(r[3] or ''):<20} | {str(r[4] or ''):<20} | {str(r[5] or ''):<25} | {r[6] or ''}")
             txt_rows.append(linea_sep)
             txt_rows.append(f"TOTAL: {len(rows)} registro(s).")
 
@@ -215,7 +164,7 @@ class HistoricoEstudiante(BaseWindow):
             self.log(f"📄 CSV guardado: {ruta_csv}")
 
             self.log(f"📁 Carpeta: {os.path.abspath(dir_salida)}")
-            self.log("✅ Exportación completada.")
+            self.log("✅ Exportaci\u00f3n completada.")
 
         except Exception as e:
             self.log(f"❌ Error al exportar: {e}")

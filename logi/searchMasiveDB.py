@@ -1,53 +1,39 @@
 import os
+import csv
 import threading
-import psycopg2
 from datetime import datetime
 from tkinter import filedialog
-from dotenv import load_dotenv
 import customtkinter as ctk
 from base_window import BaseWindow
-
-load_dotenv()
+from db import Database
+from config import COLOR_CYAN, COLOR_CYAN_HOVER, COLOR_CONSOLE_CYAN
 
 
 class RastreoMasivoDB(BaseWindow):
-    APP_TITLE = "Rastreo Masivo en BD"
-    WIDTH = 820
-    HEIGHT = 720
-    COLOR_BARRA = "#07537E"
-    COLOR_CONSOLE = "#22D3EE"
-    CONSOLE_HEIGHT = 240
+    APP_TITLE: str = "Rastreo Masivo en BD"
+    WIDTH: int = 820
+    HEIGHT: int = 720
+    COLOR_BARRA: str = COLOR_CYAN
+    COLOR_CONSOLE: str = COLOR_CONSOLE_CYAN
+    CONSOLE_HEIGHT: int = 240
 
     def build_ui(self):
-        self.build_header("🔍 RASTREO MASIVO BD", "#07537E")
+        self.build_header("🔍 RASTREO MASIVO BD", COLOR_CYAN)
 
         frame = self.build_input_frame()
 
-        ctk.CTkLabel(
-            frame, text="Periodo:",
-            font=ctk.CTkFont(family="Bahnschrift", size=14)
-        ).pack(pady=(14, 2))
-        self.entry_periodo = ctk.CTkEntry(
-            frame, width=220, placeholder_text="Ej: 20261"
-        )
+        ctk.CTkLabel(frame, text="Periodo:", font=ctk.CTkFont(family="Bahnschrift", size=14)).pack(pady=(14, 2))
+        self.entry_periodo = ctk.CTkEntry(frame, width=220, placeholder_text="Ej: 20261")
         self.entry_periodo.insert(0, "20261")
         self.entry_periodo.pack(pady=(0, 5))
         self.bind_enter(self.entry_periodo, self.seleccionar_archivo)
 
-        ctk.CTkLabel(
-            frame, text="Archivo TXT con IDs (uno por línea):",
-            font=ctk.CTkFont(family="Bahnschrift", size=13)
-        ).pack(pady=(10, 5))
+        ctk.CTkLabel(frame, text="Archivo TXT con IDs (uno por l\u00ednea):", font=ctk.CTkFont(family="Bahnschrift", size=13)).pack(pady=(10, 5))
 
-        self.btn_archivo = ctk.CTkButton(
-            frame, text="📂 Seleccionar TXT",
-            fg_color="#4B5563", command=self.seleccionar_archivo
-        )
+        self.btn_archivo = ctk.CTkButton(frame, text="📂 Seleccionar TXT", fg_color="#4B5563", command=self.seleccionar_archivo)
         self.btn_archivo.pack(pady=5)
 
-        self.lbl_archivo = ctk.CTkLabel(
-            frame, text="", text_color="#94A3B8"
-        )
+        self.lbl_archivo = ctk.CTkLabel(frame, text="", text_color="#94A3B8")
         self.lbl_archivo.pack(pady=(0, 10))
 
         self.build_progress(self.COLOR_BARRA)
@@ -55,8 +41,8 @@ class RastreoMasivoDB(BaseWindow):
 
         self.build_action_buttons(
             texto_ejecutar="🚀 INICIAR RASTREO",
-            color_ejecutar="#07537E",
-            hover_ejecutar="#1481BB",
+            color_ejecutar=COLOR_CYAN,
+            hover_ejecutar=COLOR_CYAN_HOVER,
             cmd_ejecutar=self.iniciar_rastreo,
             cmd_cancelar=self.on_escape,
         )
@@ -67,22 +53,19 @@ class RastreoMasivoDB(BaseWindow):
     def on_escape(self):
         if hasattr(self, 'btn_cancelar') and self.btn_cancelar.cget('state') == 'normal':
             self._cancelar = True
-            self.log("🛑 Cancelando operación...")
+            self.log("🛑 Cancelando operaci\u00f3n...")
 
     def seleccionar_archivo(self):
-        path = filedialog.askopenfilename(
-            title="Seleccionar TXT con IDs",
-            filetypes=[("Archivos de texto", "*.txt")]
-        )
+        path = filedialog.askopenfilename(title="Seleccionar TXT con IDs", filetypes=[("Archivos de texto", "*.txt")])
         if path:
             self.archivo_txt = path
-            self.btn_archivo.configure(text=f"✅ {os.path.basename(path)}", fg_color="#059669")
+            self.btn_archivo.configure(text=f"\u2705 {os.path.basename(path)}", fg_color="#059669")
             self.lbl_archivo.configure(text=path)
 
     def iniciar_rastreo(self):
         periodo = self.entry_periodo.get().strip()
         if not (periodo.isdigit() and len(periodo) == 5):
-            self.log("⚠️ El periodo debe ser 5 dígitos. Ej: 20261")
+            self.log("⚠️ El periodo debe ser 5 d\u00edgitos. Ej: 20261")
             return
         if not self.archivo_txt:
             self.log("📂 Selecciona un archivo TXT primero.")
@@ -93,7 +76,7 @@ class RastreoMasivoDB(BaseWindow):
         self._cancelar = False
         threading.Thread(target=self.proceso_rastreo, args=(periodo,), daemon=True).start()
 
-    def proceso_rastreo(self, periodo):
+    def proceso_rastreo(self, periodo: str):
         self.log(f"⏳ Leyendo archivo: {os.path.basename(self.archivo_txt)}")
 
         try:
@@ -105,30 +88,22 @@ class RastreoMasivoDB(BaseWindow):
             return
 
         if not ids:
-            self.log("❌ El archivo está vacío.")
+            self.log("❌ El archivo est\u00e1 vac\u00edo.")
             self.reset_buttons()
             return
 
         self.log(f"📋 {len(ids)} ID(s) cargados. Conectando a BD...")
 
+        query = """
+            SELECT p.identification_number, ct.id_user,
+                   ct.id_level_course, ct.ext_group_id, ct.is_active
+            FROM profile p
+            INNER JOIN course_token ct ON p.id_user = ct.id_user
+            WHERE p.identification_number = %s AND ct.period = %s;
+        """
+
+        db = Database()
         try:
-            conn = psycopg2.connect(
-                host=os.getenv('DB_HOST'),
-                database=os.getenv('DB_NAME'),
-                user=os.getenv('DB_USER'),
-                password=os.getenv('DB_PASS'),
-                port=os.getenv('DB_PORT')
-            )
-            cur = conn.cursor()
-
-            query = """
-                SELECT p.identification_number, ct.id_user,
-                       ct.id_level_course, ct.ext_group_id, ct.is_active
-                FROM profile p
-                INNER JOIN course_token ct ON p.id_user = ct.id_user
-                WHERE p.identification_number = %s AND ct.period = %s;
-            """
-
             encontrados = []
             no_encontrados = []
             total = len(ids)
@@ -141,18 +116,14 @@ class RastreoMasivoDB(BaseWindow):
                     break
 
                 self.update_progress(i, total)
-                cur.execute(query, (uid, periodo))
-                row = cur.fetchone()
+                row = db.fetchone(query, (uid, periodo))
 
                 if row:
                     encontrados.append(row)
-                    self.log(f"✅ {uid} → User: {row[1]} | Nivel: {row[2]} | Grupo: {row[3]}")
+                    self.log(f"✅ {uid} \u2192 User: {row[1]} | Nivel: {row[2]} | Grupo: {row[3]}")
                 else:
                     no_encontrados.append(uid)
-                    self.log(f"❌ {uid} → NO ENCONTRADO")
-
-            cur.close()
-            conn.close()
+                    self.log(f"❌ {uid} \u2192 NO ENCONTRADO")
 
             self.log("")
             self.log("=" * 60)
@@ -163,15 +134,14 @@ class RastreoMasivoDB(BaseWindow):
 
         except Exception as e:
             self.log(f"❌ ERROR DE BD: {str(e)}")
+        finally:
+            db.close()
 
         self.reset_buttons()
 
-    def _exportar_reporte(self, periodo, ids, encontrados, no_encontrados):
+    def _exportar_reporte(self, periodo: str, ids: list, encontrados: list, no_encontrados: list):
         try:
-            dir_base = os.path.join(
-                os.path.expanduser("~"), "Documents", "Documentacion",
-                "Reportes_Abblo"
-            )
+            dir_base = os.path.join(os.path.expanduser("~"), "Documents", "Documentacion", "Reportes_Abblo")
             os.makedirs(dir_base, exist_ok=True)
 
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -206,7 +176,6 @@ class RastreoMasivoDB(BaseWindow):
 
             self.log(f"📄 TXT: {ruta_txt}")
 
-            import csv
             with open(ruta_csv, "w", newline="", encoding="utf-8-sig") as f:
                 writer = csv.writer(f)
                 writer.writerow(["Identificacion", "Estado", "ID User", "Nivel", "Grupo", "Activo"])
