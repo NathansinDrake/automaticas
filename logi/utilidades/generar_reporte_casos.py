@@ -8,7 +8,6 @@ from datetime import datetime
 from base_window import BaseWindow
 from ui.themes import THEME_FUSHSIA
 
-
 class GenerarReporteCasos(BaseWindow):
     APP_TITLE = "Generar Reporte de Casos"
     WIDTH = 650

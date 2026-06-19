@@ -6,7 +6,6 @@ from tkinter import filedialog, messagebox
 from api_client import ApiClient
 from base_window import BaseWindow
 
-
 class BaseApiGUI(BaseWindow):
     APP_TITLE = "API Tool"
     WIDTH = 550

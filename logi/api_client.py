@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 
-
 class ApiClient:
     def __init__(self, token_var=None, endpoint_var=None):
         token = os.getenv(token_var) if token_var else None
@@ -73,9 +72,6 @@ class ApiClient:
         if not self.token:
             return "Token vacio en .env"
         return None
-
-
-# ─── Public endpoint helpers (sin token) ────────────────────────
 
 def get_json(url: str, params: dict | None = None, timeout: int = 20) -> list | None:
     """GET request → parse JSON → ensure list. Returns None on error."""

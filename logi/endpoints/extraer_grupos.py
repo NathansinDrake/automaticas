@@ -8,7 +8,6 @@ from config import URL_ACADEMICO, URL_DOCENTES, DIR_GRUPOS_FIN
 from ui.themes import THEME_VIOLETA
 from ui.widgets import make_label, make_entry, make_button
 
-
 class ExtraerGrupos(BaseWindow):
     APP_TITLE: str = "Extraer Grupos por Fecha Fin"
     WIDTH: int = 720
@@ -63,8 +62,6 @@ class ExtraerGrupos(BaseWindow):
             self._modo_estudiante(periodo, cedula)
         else:
             self._modo_bulk(periodo, fecha)
-
-    # ─── MODO ESTUDIANTE ──────────────────────────────────────
 
     def _modo_estudiante(self, periodo: str, cedula: str):
         self.log("🌐 Consultando endpoint acad\u00e9mico...")
@@ -134,8 +131,6 @@ class ExtraerGrupos(BaseWindow):
             self.log("\u2550" * 55)
 
         self.reset_buttons()
-
-    # ─── MODO BULK ────────────────────────────────────────────
 
     def _modo_bulk(self, periodo: str, fecha: str):
         self.log(f"🌐 Consultando endpoint de docentes (periodo={periodo})...")

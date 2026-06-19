@@ -5,7 +5,6 @@ from datetime import datetime
 from base_api_gui import BaseApiGUI
 from ui.themes import THEME_FUSHSIA
 
-
 class UploaderGUI(BaseApiGUI):
     APP_TITLE = "Asignador de Actividades"
     WIDTH = 700

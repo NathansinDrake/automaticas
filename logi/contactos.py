@@ -1,4 +1,3 @@
-# contactos.py
 DIRECTORIO = {
     "csierra@solucionesamericana.com.co": "Ing. Cristian Sierra",
 

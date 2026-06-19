@@ -7,7 +7,6 @@ from shared import seleccionar_una_carpeta, leer_csv_seguro
 from base_window import BaseWindow
 from ui.themes import THEME_FUSHSIA
 
-
 class ContadorEstudiantes(BaseWindow):
     APP_TITLE = "Contador de Estudiantes"
     WIDTH = 650

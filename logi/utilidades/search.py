@@ -6,7 +6,6 @@ from shared import seleccionar_una_carpeta, leer_csv_seguro
 from base_window import BaseWindow
 from ui.themes import THEME_FUSHSIA
 
-
 class BuscadorEstudiantes(BaseWindow):
     APP_TITLE = "Buscador Visual de Estudiantes"
     WIDTH = 820

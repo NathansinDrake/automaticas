@@ -11,7 +11,6 @@ from config import DIR_HISTORICO_MASIVO
 from ui.themes import THEME_CYAN
 from sql.queries import get_id_user, get_historico
 
-
 class HistoricoMasivo(BaseWindow):
     APP_TITLE: str = "Hist\u00f3rico Masivo"
     WIDTH: int = 820

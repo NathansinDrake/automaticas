@@ -9,7 +9,6 @@ from sql.queries import get_id_user, get_ext_group_id
 from ui.themes import THEME_VIOLETA
 from ui.widgets import make_label, make_entry, make_button
 
-
 class BuscadorDB(BaseWindow):
     APP_TITLE: str = "Buscar Estudiante - BD + API"
     WIDTH: int = 750

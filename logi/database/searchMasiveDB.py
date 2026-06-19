@@ -9,7 +9,6 @@ from base_window import BaseWindow
 from db import Database
 from ui.themes import THEME_CYAN
 
-
 class RastreoMasivoDB(BaseWindow):
     APP_TITLE: str = "Rastreo Masivo en BD"
     WIDTH: int = 820

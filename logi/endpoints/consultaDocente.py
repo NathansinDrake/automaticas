@@ -10,7 +10,6 @@ from ui.themes import THEME_GREEN
 
 load_dotenv()
 
-
 class ConsultaDocente(BaseWindow):
     APP_TITLE = "Consulta Docente"
     WIDTH = 680
@@ -173,8 +172,6 @@ class ConsultaDocente(BaseWindow):
                 for d in data_docentes:
                     if d.get("num_grupo") == grupo_bd:
                         docente_bd = d
-                        # Don't break - the user said num_grupo can repeat,
-                        # but we take first match as approximation
                         break
         else:
             self.log("⚠️ BD: Sin grupo activo en este periodo.")
@@ -204,11 +201,6 @@ class ConsultaDocente(BaseWindow):
 
         if coinciden:
             self.log("          ✅ NIVEL ACTUAL")
-            self.log("═" * 55)
-            self.log(f"  Usuario: {cedula}")
-            self.log(f"  Nombre: {nombre}")
-            self.log(f"  Materia: {materia}")
-            self.log(f"  Grupo: {grupo_real}")
             if nom_doc_real:
                 self.log(f"  Docente: {nom_doc_real} ({doc_id_real})")
             self.log("")
@@ -221,7 +213,6 @@ class ConsultaDocente(BaseWindow):
             self.log("          ⚠️ DISCREPANCIA")
             self.log("═" * 55)
             self.log(f"  Usuario: {cedula}")
-            self.log(f"  Nombre: {nombre}")
             self.log("")
             self.log(f"  ── NIVEL ACTIVO (BD) ──")
             self.log(f"  Materia: {materia}")
@@ -238,8 +229,6 @@ class ConsultaDocente(BaseWindow):
             self.log(f"Usuario: {cedula}")
             self.log(f"Nivel activo: {materia} — {grupo_bd or 'SIN ASIGNAR'} — {nom_doc_bd or 'PENDIENTE'}{f' ({doc_id_bd})' if doc_id_bd else ''}")
             self.log(f"Debería estar: {materia} — {grupo_real} — {nom_doc_real or 'PENDIENTE'}{f' ({doc_id_real})' if doc_id_real else ''}")
-            self.log("-" * 55)
-
 
 if __name__ == "__main__":
     app = ConsultaDocente()

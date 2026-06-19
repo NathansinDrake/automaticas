@@ -2,7 +2,6 @@ import psycopg2
 from typing import Optional
 from config import DB_CONFIG
 
-
 class Database:
     """Helper for PostgreSQL connections and queries."""
 

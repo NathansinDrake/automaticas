@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
 
-
 def enviar_reporte(ruta_archivo, cantidad_estudiantes):
     nombre_emisor = "Soporte Abblo"
     nombre_simple = "Rodolfo Pineda"

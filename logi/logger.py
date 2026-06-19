@@ -3,7 +3,6 @@ from datetime import datetime
 from typing import Optional
 from config import DIR_LOG
 
-
 class Logger:
     """Simple execution logger to file."""
 

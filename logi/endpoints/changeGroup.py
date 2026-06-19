@@ -4,7 +4,6 @@ from tkinter import messagebox
 from base_api_gui import BaseApiGUI
 from ui.themes import THEME_FUSHSIA
 
-
 class ChangeGroup(BaseApiGUI):
     APP_TITLE = "Cambio de Grupo"
     THEME = THEME_FUSHSIA

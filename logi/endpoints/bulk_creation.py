@@ -7,7 +7,6 @@ from api_client import ApiClient
 from base_window import BaseWindow
 from ui.themes import THEME_CYAN
 
-
 class BulkCreationGUI(BaseWindow):
     APP_TITLE = "Carga Masiva Académica"
     WIDTH = 600

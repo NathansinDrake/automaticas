@@ -10,7 +10,6 @@ from config import DIR_HISTORICO
 from ui.themes import THEME_FUSHSIA
 from sql.queries import get_id_user, get_historico
 
-
 class HistoricoEstudiante(BaseWindow):
     APP_TITLE: str = "Hist\u00f3rico del Estudiante"
     WIDTH: int = 820

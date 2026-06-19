@@ -10,7 +10,6 @@ from shared import (
 from base_window import BaseWindow
 from ui.themes import THEME_CYAN
 
-
 class BuscadorMasivoGUI(BaseWindow):
     APP_TITLE = "Buscador Masivo"
     WIDTH = 700

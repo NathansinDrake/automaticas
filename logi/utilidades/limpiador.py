@@ -9,7 +9,6 @@ from shared import (
 from base_window import BaseWindow
 from ui.themes import THEME_CYAN
 
-
 class LimpiadorGUI(BaseWindow):
     APP_TITLE = "Limpiador de Columnas"
     WIDTH = 550

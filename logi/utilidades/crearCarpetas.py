@@ -7,7 +7,6 @@ from shared import PATHS
 from base_window import BaseWindow
 from ui.themes import THEME_FUSHSIA
 
-
 class CrearCarpetasGUI(BaseWindow):
     APP_TITLE = "Crear Carpeta de Trabajo"
     WIDTH = 500
