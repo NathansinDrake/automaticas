@@ -16,16 +16,17 @@ class Database:
     def execute(self, query: str, params: tuple = ()):
         if not self.cur:
             self.connect()
+            assert self.cur is not None
         self.cur.execute(query, params)
         return self.cur
 
     def fetchone(self, query: str, params: tuple = ()):
-        self.execute(query, params)
-        return self.cur.fetchone()
+        cur = self.execute(query, params)
+        return cur.fetchone()
 
     def fetchall(self, query: str, params: tuple = ()):
-        self.execute(query, params)
-        return self.cur.fetchall()
+        cur = self.execute(query, params)
+        return cur.fetchall()
 
     def close(self) -> None:
         try:

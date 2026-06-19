@@ -83,7 +83,7 @@ class GenerarReporteCasos(BaseWindow):
 
     def procesar(self):
         try:
-            with open(self.ruta_csv, "r", encoding="utf-8-sig") as f:
+            with open(self.ruta_csv, "r", encoding="utf-8-sig") as f:  # pyright: ignore[reportArgumentType, reportCallIssue]
                 reader = csv.DictReader(f)
                 filas = list(reader)
 
