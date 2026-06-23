@@ -1,8 +1,1 @@
-DIRECTORIO = {
-    "csierra@solucionesamericana.com.co": "Ing. Cristian Sierra",
-
-}
-
-DESTINATARIOS_REPORTE = [
-    "csierra@solucionesamericana.com.co",
-]
+from infra.contactos import *  # noqa: F401, F403

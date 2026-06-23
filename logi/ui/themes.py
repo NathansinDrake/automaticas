@@ -44,6 +44,12 @@ THEME_AZUL_OSCURO = {
     "console": "#22D3EE",
 }
 
+THEME_GREEN = {
+    "accent": "#22C55E",
+    "hover": "#16A34A",
+    "console": "#22C55E",
+}
+
 THEME_DEFAULT = {
     "accent": "#3B82F6",
     "hover": "#2563EB",
@@ -56,5 +62,6 @@ THEMES: dict[str, dict] = {
     "azul": THEME_AZUL,
     "cyan": THEME_CYAN,
     "azul_oscuro": THEME_AZUL_OSCURO,
+    "green": THEME_GREEN,
     "default": THEME_DEFAULT,
 }
